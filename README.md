@@ -30,11 +30,13 @@ On our quality benchmarks, **Current champion** matches baseline accuracy with *
   - vs. **`oMLX 0.8.3` (81.51%, `p = 1.000`)**.
   - Speed: **60.70 median decode tok/s**. That is **2.34×** `oMLX 0.8.3`, at **1,509** correct tasks/hour.
 
-> **Why all benchmarks run under forced maximum fans:**
+> **This engine is likely to thermally throttle. Force maximum fans, or at least watch GPU throttling, before you trust any speed number:**
 >
-> - Under stock fan curves, macOS thermally caps this Mac’s GPU roughly two minutes into sustained load. See [mac-gpu-thermal-cap](https://github.com/LazyLocalLLM/mac-gpu-thermal-cap).
-> - The same engine then reads slower in warm rooms or longer runs.
+> - Under stock fan curves, macOS thermally caps this Mac’s GPU roughly two minutes into sustained load (median `128.7 s`, range `109.7–180.7 s`). See [mac-gpu-thermal-cap](https://github.com/LazyLocalLLM/mac-gpu-thermal-cap).
+> - An earlier build of this engine spent `27.3%–79.4%` of each run throttled on stock fans vs. `0.0%–5.0%` under forced maximum fans. Prompts starting `240 s` or more into a run lost `15.6%–17.8%` of prefill speed.
+> - Maximum fans are not always enough. At `512K` and `1M`, some of our own runs still throttled (see Thermal & run notes).
 > - So every benchmark here was run with forced maximum fans and continuous GPU thermal/throttling telemetry.
+> - If you cannot force fans, log `GPU_CLTM` during the run and report the throttled share next to your numbers.
 
 > **1M context with an unquantized BF16 KV cache on one 512 GB Mac:**
 >
@@ -330,6 +332,13 @@ On cold prefill, our fused FP16 NAX sparse MLA + `BM=128` MoE FFN reaches **1,00
 - macOS defaults to a lower wired cap.
 - That cap can block model admission or force paging once weights (~374 GiB), scratch, and pure-BF16 KV cache are allocated, especially at 256K–1M context.
 - This setting resets on reboot, so re-run it after restarts.
+
+**Also before benchmarking — force maximum fans, or watch GPU throttling.**
+
+- On stock fans, expect macOS to throttle the GPU about two minutes into sustained load, and expect lower numbers than the tables above.
+- We held both fans at `3,625 rpm` with a private tool that we do not ship. Writing fan settings needs administrator rights. Off-the-shelf fan apps are untested.
+- To watch throttling without changing anything, build the read-only logger from [mac-gpu-thermal-cap](https://github.com/LazyLocalLLM/mac-gpu-thermal-cap) (`make`, no `sudo`) and run it during the load. Any non-zero capped `GPU_CLTM` state means that run was throttled.
+- [Check your own Mac](https://github.com/LazyLocalLLM/mac-gpu-thermal-cap/blob/main/CHECK_YOUR_MAC.md) · [macOS GPU/memory health monitor](benchmarks/health_watch.py)
 
 `./scripts/build.sh` does four things:
 
