@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Voxel Pelican Cruiser</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b1524; }
+  body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  canvas { display:block; }
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:10; user-select:none; -webkit-user-select:none; }
+  .card {
+    background: rgba(16,22,34,0.58);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius:14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    color:#F4F7FB;
+  }
+  #title { position:absolute; top:16px; left:16px; padding:10px 16px 9px; pointer-events:none; }
+  #title .ttl { font-size:13px; font-weight:700; letter-spacing:2.5px; }
+  #title .tele { font-size:11.5px; opacity:0.75; margin-top:3px; font-variant-numeric: tabular-nums; letter-spacing:0.4px; }
+  #panel { position:absolute; top:16px; right:16px; width:272px; pointer-events:auto; max-height:calc(100vh - 90px); overflow-y:auto; overflow-x:hidden; }
+  #phead { display:flex; align-items:center; justify-content:space-between; padding:10px 12px 8px 14px; font-size:11px; font-weight:700; letter-spacing:2.2px; }
+  #collapse { pointer-events:auto; cursor:pointer; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#F4F7FB; border-radius:8px; width:26px; height:24px; font-size:14px; line-height:1; transition:background 150ms ease; }
+  #collapse:hover { background:rgba(255,255,255,0.18); }
+  #pbody { padding:2px 12px 12px 14px; }
+  #panel.collapsed #pbody { display:none; }
+  .sec { margin-bottom:11px; }
+  .sec:last-child { margin-bottom:2px; }
+  .lbl { font-size:10px; font-weight:600; letter-spacing:1.6px; opacity:0.68; margin:7px 0 6px; display:flex; justify-content:space-between; }
+  .lbl .val { font-variant-numeric:tabular-nums; opacity:1; color:#FFD98A; letter-spacing:0.4px; }
+  .row { display:flex; flex-wrap:wrap; gap:5px; }
+  .pill {
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.15); color:#E8EEF6;
+    border-radius:9px; padding:5px 9px; font-size:11px; cursor:pointer; font-family:inherit;
+    transition:background 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+  .pill:hover { background:rgba(255,255,255,0.16); }
+  .pill:active { transform:scale(0.96); }
+  .pill.active { background:rgba(42,157,143,0.85); color:#FFFFFF; border-color:rgba(255,255,255,0.35); }
+  input[type=range] { width:100%; accent-color:#2A9D8F; cursor:pointer; height:20px; }
+  #hint {
+    position:absolute; bottom:22px; left:50%; transform:translateX(-50%);
+    padding:8px 18px; font-size:11.5px; letter-spacing:0.8px; color:#DDE7F2; white-space:nowrap;
+    opacity:1; transition:opacity 1.2s ease; pointer-events:none;
+  }
+  #hint.faded { opacity:0; }
+  #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:20; transition:opacity 0.45s ease; }
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.18); border-radius:3px; }
+  @media (max-width:720px){
+    #panel { width:230px; }
+    #hint { font-size:10px; padding:7px 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="title" class="card">
+    <div class="ttl">VOXEL PELICAN CRUISER</div>
+    <div class="tele" id="tele">FPS -- &middot; Voxels -- &middot; -- km/h</div>
+  </div>
+  <div id="panel" class="card">
+    <div id="phead"><span>CONTROLS</span><button id="collapse" title="Collapse (H)">&#8211;</button></div>
+    <div id="pbody">
+      <div class="sec"><div class="lbl">Time of Day</div><div class="row">
+        <button class="pill" data-time="morning">Morning</button>
+        <button class="pill active" data-time="golden">Golden</button>
+        <button class="pill" data-time="sunset">Sunset</button>
+        <button class="pill" data-time="night">Night</button>
+      </div></div>
+      <div class="sec"><div class="lbl">Camera</div><div class="row">
+        <button class="pill active" data-cam="1">1 Hero</button>
+        <button class="pill" data-cam="2">2 Low</button>
+        <button class="pill" data-cam="3">3 Front</button>
+        <button class="pill" data-cam="4">4 Aerial</button>
+        <button class="pill" data-cam="5">5 Orbit</button>
+      </div></div>
+      <div class="sec"><div class="lbl">Speed <span class="val" id="kmh">16.2 km/h</span></div>
+        <input type="range" id="speed" min="0" max="32" step="0.2" value="16.2">
+        <div class="row" style="margin-top:6px">
+          <button class="pill active" data-mode="cruise">Cruise</button>
+          <button class="pill" data-mode="sprint">Sprint</button>
+          <button class="pill" data-mode="coast">Coast</button>
+        </div>
+      </div>
+      <div class="sec"><div class="lbl">Flair</div><div class="row">
+        <button class="pill" data-flair="helmet">Helmet</button>
+        <button class="pill" data-flair="goggles">Goggles</button>
+        <button class="pill active" data-flair="scarf">Scarf</button>
+        <button class="pill active" data-flair="fish">Pouch Fish</button>
+      </div></div>
+      <div class="sec"><div class="lbl">Actions</div><div class="row">
+        <button class="pill" data-act="bell">Ring Bell (B)</button>
+        <button class="pill" data-act="flap">Flap (Space)</button>
+        <button class="pill" data-act="sound">Sound (M)</button>
+        <button class="pill" data-act="shot">Snapshot (P)</button>
+      </div></div>
+    </div>
+  </div>
+  <div id="hint" class="card">Drag to orbit &middot; Scroll to zoom &middot; [Space] Flap &middot; [B] Bell &middot; [1-5] Camera &middot; [H] Hide UI</div>
+</div>
+<div id="flash"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   CONFIG & PALETTE
+============================================================ */
+const V = 0.08;                 // hero voxel unit
+const W = 0.25;                 // world voxel unit
+const WHEEL_R = 0.96;           // wheel radius
+const L1 = 0.86, L2 = 0.86;     // thigh / shin
+const CHUNKS = 9, CHUNK_LEN = 8, WRAP = CHUNKS * CHUNK_LEN; // 72-unit pier loop
+let VOX_TOTAL = 0;
+
+const P = {
+  // pure white pelican plumage
+  pelicanWhite:'#FFFFFF', pelicanHi:'#F8FAFC', pelicanShadow:'#E6ECF2', pelicanFeatherGrey:'#DDE5EE',
+  pelicanTipCharcoal:'#3D424A', crestCream:'#FFF9EB',
+  beakGold:'#F5A623', beakLight:'#FFBE4F', beakHook:'#D97B18',
+  pouchAmber:'#F28C38', pouchCoral:'#E86F3A', pouchSoft:'#F9B06A',
+  eyeBlack:'#1B1E24', eyeGleam:'#FFFFFF', eyeRing:'#E6C27A',
+  legOrange:'#EA7D24', legDark:'#C86214',
+  fishTeal:'#2BB6A8', fishBelly:'#A6EAE0', fishFin:'#FF7E5F',
+  helmetRed:'#E64833', helmetStripe:'#FFF8E7', helmetStrap:'#4A3728',
+  goggleBrass:'#D4A146', goggleLens:'#6CE5FF',
+  scarfCoral:'#FF5E5B', scarfStripe:'#FFE156',
+  // cruiser bicycle
+  frameTeal:'#2A9D8F', frameTealLight:'#43B8A9', frameTealDark:'#1E756B',
+  tireCharcoal:'#262A30', tireWhitewall:'#EFEAD8', rimChrome:'#D7DDE4', spokeSilver:'#AEB7C2',
+  leatherBrown:'#7C4A27', leatherLight:'#9E6338', brassGold:'#E0AE42',
+  headlightGlow:'#FFF3B0', taillightRed:'#FF3B30', chainDark:'#434A54',
+  basketTan:'#D2A66E', basketDark:'#A97D47', towelBlue:'#3A86FF', towelWhite:'#F8F9FA', baguetteCrust:'#C98438',
+  // boardwalk & coastal world
+  plankLight:'#C89D70', plankMid:'#B38456', plankDark:'#966940', plankDriftwood:'#A99886',
+  pilingWood:'#6E4E34', ropeHemp:'#D8C39E', lampIron:'#2F3640', lampGlow:'#FFE28A',
+  oceanDeep:'#166088', oceanMid:'#1E88A8', oceanShallow:'#45B7C5', oceanFoam:'#EBF8FA',
+  sandLight:'#F2DFB6', sandMid:'#E2C996',
+  lighthouseWhite:'#F5F2EA', lighthouseRed:'#D9483B',
+  sailCream:'#FFF7E6', hullNavy:'#2B4162', cloudWhite:'#FFFFFF', cloudShadow:'#DCE8F5',
+  rockSlate:'#59626E', mossGreen:'#6B8E5E', grassGreen:'#6EA875', grassLight:'#8AC48E',
+  crabOrange:'#FF5A36', starfish:'#F7A072',
+  umbrellaCoral:'#FF6B6B', umbrellaCream:'#FFF8E7', umbrellaAqua:'#4ECDC4', umbrellaYellow:'#FFE66D',
+  sunCore:'#FFBE4F', sunGold:'#FFD98A', moonPale:'#EAF2FF'
+};
+
+const ev = n => ((n % 2) + 2) % 2; // safe parity
+function srand(s){ return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function vhash(x, y, z){
+  let h = Math.imul(Math.floor(x)|0, 374761393) ^ Math.imul(Math.floor(y)|0, 668265263) ^ Math.imul(Math.floor(z)|0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16;
+  return ((h >>> 0) % 4096) / 4096;
+}
+
+/* ============================================================
+   RENDERER / SCENE / CAMERA / LIGHTS
+============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 300);
+camera.position.set(4.6, 3.6, 5.4);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 2.2; controls.maxDistance = 40; controls.maxPolarAngle = 1.5;
+controls.target.set(-0.1, 1.9, 0);
+controls.autoRotateSpeed = 1.1;
+controls.addEventListener('start', () => { camTrans = null; if (camMode === 5) controls.autoRotate = false; });
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 2.6);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+const sc = dirLight.shadow.camera;
+sc.left = -12; sc.right = 12; sc.top = 12; sc.bottom = -12; sc.near = 18; sc.far = 70;
+dirLight.shadow.bias = -0.0005; dirLight.shadow.normalBias = 0.02;
+dirLight.target.position.set(0, 1.0, 0);
+scene.add(dirLight); scene.add(dirLight.target);
+
+const hemi = new THREE.HemisphereLight(0xF0C89A, 0x8A7A5E, 0.5);
+scene.add(hemi);
+
+const hero = new THREE.Group(); scene.add(hero);
+const worldG = new THREE.Group(); scene.add(worldG);
+const harbor = new THREE.Group(); scene.add(harbor);
+
+/* ============================================================
+   PROCEDURAL SKY DOME
+============================================================ */
+const skyUni = {
+  uZenith:{ value:new THREE.Color() }, uMid:{ value:new THREE.Color() }, uHorizon:{ value:new THREE.Color() },
+  uSunDir:{ value:new THREE.Vector3(0.82, 0.34, 0.30).normalize() },
+  uSunColor:{ value:new THREE.Color() },
+  uStarIntensity:{ value:0 }, uTime:{ value:0 }
+};
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: skyUni,
+  side: THREE.BackSide, depthWrite: false,
+  vertexShader: `
+    varying vec3 vDir;
+    void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform vec3 uZenith, uMid, uHorizon, uSunColor, uSunDir;
+    uniform float uStarIntensity, uTime;
+    varying vec3 vDir;
+    void main(){
+      vec3 dir = normalize(vDir);
+      float h = clamp(dir.y, 0.0, 1.0);
+      vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.28, h));
+      col = mix(col, uZenith, smoothstep(0.22, 0.85, h));
+      // sea haze below the horizon line
+      col = mix(col, uHorizon * 0.5 + vec3(0.02, 0.05, 0.08), 1.0 - smoothstep(-0.4, 0.02, dir.y));
+      float sd = max(dot(dir, uSunDir), 0.0);
+      col += uSunColor * pow(sd, 12.0) * 0.35;                       // atmospheric halo
+      col += uSunColor * smoothstep(0.99930, 0.99965, sd) * 1.15;    // crisp disc
+      if (uStarIntensity > 0.01){
+        vec3 cell = floor(dir * 120.0);
+        float hs = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        float star = step(0.992, hs) * smoothstep(0.08, 0.16, dir.y);
+        star *= 0.65 + 0.35 * sin(uTime * 2.4 + hs * 62.8);
+        col += vec3(star) * uStarIntensity;
+      }
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 24), skyMat);
+sky.renderOrder = -10;
+sky.frustumCulled = false;
+scene.add(sky);
+
+/* ---- time-of-day presets ---- */
+const C = h => new THREE.Color(h);
+const D = (x,y,z) => new THREE.Vector3(x,y,z).normalize();
+const PRESETS = {
+  morning:{ zen:C('#4FA3E3'), mid:C('#9AD5F5'), hor:C('#FFF2D6'), sunCol:C('#FFF6E0'), dir:D(0.52,0.68,0.35),
+    sunI:2.2, hemiSky:C('#BFE3FF'), hemiGnd:C('#C9B48E'), hemiI:0.55, star:0, lamp:0, beam:0, head:0, sunOp:1, moonOp:0 },
+  golden:{ zen:C('#2E5B88'), mid:C('#F4A261'), hor:C('#FFD68A'), sunCol:C('#FFBE76'), dir:D(0.82,0.34,0.30),
+    sunI:2.6, hemiSky:C('#F0C89A'), hemiGnd:C('#8A7A5E'), hemiI:0.5, star:0, lamp:0.6, beam:0.35, head:0.15, sunOp:1, moonOp:0 },
+  sunset:{ zen:C('#1E1B4B'), mid:C('#9D4EDD'), hor:C('#FF6B4A'), sunCol:C('#FF6B4A'), dir:D(0.88,0.16,0.28),
+    sunI:1.8, hemiSky:C('#7C4FA0'), hemiGnd:C('#4A3350'), hemiI:0.42, star:0.25, lamp:1.6, beam:1.0, head:0.7, sunOp:1, moonOp:0.25 },
+  night:{ zen:C('#081024'), mid:C('#132240'), hor:C('#0E2238'), sunCol:C('#BFD4FF'), dir:D(-0.35,0.62,-0.30),
+    sunI:0.85, hemiSky:C('#1B2C4C'), hemiGnd:C('#0C1220'), hemiI:0.3, star:1.0, lamp:2.2, beam:1.6, head:1.0, sunOp:0, moonOp:1 }
+};
+const cur = {
+  zen:new THREE.Color(), mid:new THREE.Color(), hor:new THREE.Color(), sunCol:new THREE.Color(),
+  hemiSky:new THREE.Color(), hemiGnd:new THREE.Color(),
+  sunDir:new THREE.Vector3(1,0.4,0),
+  sunI:2.6, hemiI:0.5, star:0, lamp:0.6, beam:0.35, head:0.15, sunOp:1, moonOp:0
+};
+function snapPreset(name){
+  const T = PRESETS[name];
+  cur.zen.copy(T.zen); cur.mid.copy(T.mid); cur.hor.copy(T.hor); cur.sunCol.copy(T.sunCol);
+  cur.hemiSky.copy(T.hemiSky); cur.hemiGnd.copy(T.hemiGnd); cur.sunDir.copy(T.dir);
+  cur.sunI=T.sunI; cur.hemiI=T.hemiI; cur.star=T.star; cur.lamp=T.lamp; cur.beam=T.beam; cur.head=T.head;
+  cur.sunOp=T.sunOp; cur.moonOp=T.moonOp;
+}
+let presetTarget = PRESETS.golden;
+snapPreset('golden');
+
+/* ============================================================
+   VoxelBuilder — instanced voxel sculpting with AO + jitter
+============================================================ */
+const NB6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const NB26 = [];
+for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) for (let dz=-1; dz<=1; dz++)
+  if (dx||dy||dz) NB26.push([dx,dy,dz]);
+
+const _m4 = new THREE.Matrix4();
+const _c1 = new THREE.Color();
+const _geos = {};
+function geo(scale){ if(!_geos[scale]) _geos[scale] = new THREE.BoxGeometry(scale*0.985, scale*0.985, scale*0.985); return _geos[scale]; }
+const matLambert = new THREE.MeshLambertMaterial({ color:0xffffff });
+const matGlow = new THREE.MeshBasicMaterial({ color:0xffffff });
+
+class VoxelBuilder {
+  constructor(scale){ this.scale = scale; this.map = new Map(); }
+  key(x,y,z){ return x + ',' + y + ',' + z; }
+  set(x,y,z,hex,em=false){ this.map.set(this.key(x,y,z), {x,y,z,hex,em}); }
+  del(x,y,z){ this.map.delete(this.key(x,y,z)); }
+  has(x,y,z){ return this.map.has(this.key(x,y,z)); }
+  box(x0,y0,z0,x1,y1,z1,hex,em=false){
+    for(let x=Math.ceil(x0); x<=Math.floor(x1); x++)
+      for(let y=Math.ceil(y0); y<=Math.floor(y1); y++)
+        for(let z=Math.ceil(z0); z<=Math.floor(z1); z++) this.set(x,y,z,hex,em);
+  }
+  ellipsoid(cx,cy,cz,rx,ry,rz,hex,em=false){
+    for(let x=Math.ceil(cx-rx); x<=Math.floor(cx+rx); x++)
+      for(let y=Math.ceil(cy-ry); y<=Math.floor(cy+ry); y++)
+        for(let z=Math.ceil(cz-rz); z<=Math.floor(cz+rz); z++){
+          const dx=(x-cx)/rx, dy=(y-cy)/ry, dz=(z-cz)/rz;
+          if (dx*dx+dy*dy+dz*dz <= 1.0) this.set(x,y,z,hex,em);
+        }
+  }
+  cylinderZ(cx,cy,z0,z1,rO,rI,hex,em=false){
+    for(let x=Math.ceil(cx-rO); x<=Math.floor(cx+rO); x++)
+      for(let y=Math.ceil(cy-rO); y<=Math.floor(cy+rO); y++){
+        const r = Math.hypot(x-cx, y-cy);
+        if (r<=rO && r>=rI) for(let z=Math.ceil(z0); z<=Math.floor(z1); z++) this.set(x,y,z,hex,em);
+      }
+  }
+  blob(x,y,z,r,hex,em=false){
+    for(let dx=Math.ceil(x-r); dx<=Math.floor(x+r); dx++)
+      for(let dy=Math.ceil(y-r); dy<=Math.floor(y+r); dy++)
+        for(let dz=Math.ceil(z-r); dz<=Math.floor(z+r); dz++)
+          if (Math.hypot(dx-x,dy-y,dz-z) <= r) this.set(dx,dy,dz,hex,em);
+  }
+  line(x0,y0,z0,x1,y1,z1,r,hex,em=false){
+    const d = Math.hypot(x1-x0, y1-y0, z1-z0);
+    const steps = Math.max(1, Math.ceil(d*2.2));
+    for(let i=0; i<=steps; i++){
+      const t = i/steps;
+      this.blob(x0+(x1-x0)*t, y0+(y1-y0)*t, z0+(z1-z0)*t, r, hex, em);
+    }
+  }
+  mirrorZ(){
+    const add = [];
+    for (const v of this.map.values())
+      if (v.z !== 0) add.push({x:v.x, y:v.y, z:-v.z, hex:v.hex, em:v.em});
+    for (const v of add) this.map.set(this.key(v.x,v.y,v.z), v);
+  }
+  bake(parent, glowMat = matGlow){
+    const scale = this.scale;
+    const list = [];
+    for (const v of this.map.values()){
+      let hidden = true;
+      for (const d of NB6){ if(!this.has(v.x+d[0], v.y+d[1], v.z+d[2])){ hidden=false; break; } }
+      if (!hidden) list.push(v);
+    }
+    if (!list.length) return { opaque:null, glow:null, count:0 };
+    const opq = [], glw = [];
+    for (const v of list) (v.em ? glw : opq).push(v);
+    const mk = (arr, mat, isGlow) => {
+      if (!arr.length) return null;
+      const mesh = new THREE.InstancedMesh(geo(scale), mat, arr.length);
+      for (let i=0; i<arr.length; i++){
+        const v = arr[i];
+        _m4.makeTranslation(v.x*scale, v.y*scale, v.z*scale);
+        mesh.setMatrixAt(i, _m4);
+        let n = 0;
+        for (const d of NB26){ if (this.has(v.x+d[0], v.y+d[1], v.z+d[2])) n++; }
+        const ao = Math.max(0.45, 1 - 0.018*Math.max(0, n-6));
+        const jit = 1 + (vhash(v.x,v.y,v.z)-0.5)*0.05;
+        _c1.set(v.hex); _c1.multiplyScalar(ao*jit);
+        mesh.setColorAt(i, _c1);
+      }
+      mesh.castShadow = !isGlow; mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      if (parent) parent.add(mesh);
+      VOX_TOTAL += arr.length;
+      return mesh;
+    };
+    return { opaque: mk(opq, matLambert, false), glow: mk(glw, glowMat, true), count:list.length };
+  }
+}
+
+/* ============================================================
+   BICYCLE
+============================================================ */
+const R = {}; // shared refs
+
+function wheelVB(vb, withCog){
+  for (let x=-12; x<=12; x++) for (let y=-12; y<=12; y++){
+    const r = Math.hypot(x,y);
+    if (r > 12.01) continue;
+    const a = Math.atan2(y,x);
+    for (let z=-1; z<=1; z++){
+      if (r >= 10.6){
+        const tseg = Math.floor((a+Math.PI)/(Math.PI/4));
+        const notch = (ev(tseg)===0) && r > 11.4;
+        if (!notch) vb.set(x,y,z, P.tireCharcoal);
+      }
+      else if (r >= 9.4) vb.set(x,y,z, P.tireWhitewall);
+      else if (r >= 8.4) vb.set(x,y,z, P.rimChrome);
+    }
+  }
+  for (let x=-2; x<=2; x++) for (let y=-2; y<=2; y++){
+    if (Math.hypot(x,y) <= 2.3){ vb.set(x,y,-1,P.rimChrome); vb.set(x,y,0,P.spokeSilver); vb.set(x,y,1,P.rimChrome); }
+  }
+  for (let k=0; k<8; k++){
+    const a = k*Math.PI/4 + 0.39;
+    vb.line(2.2*Math.cos(a), 2.2*Math.sin(a), 0, 8.5*Math.cos(a), 8.5*Math.sin(a), 0, 0.42, P.spokeSilver);
+  }
+  if (withCog){
+    for (let x=-3; x<=3; x++) for (let y=-3; y<=3; y++){
+      const r = Math.hypot(x,y);
+      if (r>=2.2 && r<=3.0 && ev(Math.floor((Math.atan2(y,x)+Math.PI)/(Math.PI/6)))===0){
+        vb.set(x,y,1,P.rimChrome); vb.set(x,y,2,P.spokeSilver);
+      }
+    }
+  }
+}
+
+function buildBicycle(){
+  // ---- frame, saddle, rack, basket, fenders, taillight ----
+  const fb = new VoxelBuilder(V);
+  fb.line(11, 24.5, 0, 12, 20, 0, 1.5, P.frameTeal);                     // head tube
+  fb.line(12, 20, 0, -3, 11, 0, 1.6, P.frameTeal);                       // down tube
+  fb.line(10.8, 24, 0, -6.5, 22.2, 0, 1.3, P.frameTeal);                 // top tube
+  fb.line(-3, 11, 0, -8, 22.5, 0, 1.4, P.frameTeal);                     // seat tube
+  fb.box(-4.5, 9.6, -2, -1.5, 12.4, 2, P.frameTealDark);                 // BB shell
+  fb.line(-3, 11, 0, -16, 12, 2, 0.9, P.frameTeal);                      // chainstays
+  fb.line(-3, 11, 0, -16, 12, -2, 0.9, P.frameTeal);
+  fb.line(-16, 12, 2, -8, 22.5, 1.2, 0.9, P.frameTeal);                  // seatstays
+  fb.line(-16, 12, -2, -8, 22.5, -1.2, 0.9, P.frameTeal);
+  fb.line(12, 20.9, 0, -3, 11.9, 0, 0.5, P.frameTealLight);              // painted pinstripes
+  fb.line(-3.6, 11.3, 0, -7.6, 21.8, 0, 0.45, P.frameTealLight);
+  fb.line(-8, 22.5, 0, -8.8, 23.8, 0, 0.8, P.lampIron);                  // seat post
+  fb.box(-11, 23.2, -2.2, -7, 24.6, 2.2, P.leatherBrown);                // saddle
+  fb.box(-10.4, 24.2, -1.8, -7.2, 24.6, 1.8, P.leatherLight);
+  fb.set(-10.6, 22.6, 1.6, P.brassGold); fb.set(-10.6, 22.6, -1.6, P.brassGold); // springs
+  fb.set(-9.8, 22.2, 1.6, P.brassGold);  fb.set(-9.8, 22.2, -1.6, P.brassGold);
+  // rear fender
+  for (let a=0.32*Math.PI; a<=1.1*Math.PI; a+=0.035){
+    for (const rr of [13.1, 13.9]) for (let z=-1; z<=1; z++)
+      fb.set(Math.round(-16+rr*Math.cos(a)), Math.round(12+rr*Math.sin(a)), z, rr>13.5?P.rimChrome:P.spokeSilver);
+  }
+  // rack + basket
+  fb.line(-16, 12, 2, -18, 23, 3, 0.7, P.rimChrome);
+  fb.line(-16, 12, -2, -18, 23, -3, 0.7, P.rimChrome);
+  for (let x=-19; x<=-13; x++) for (let z=-3; z<=3; z++)
+    fb.set(x, 23, z, ev(x+z)===0 ? P.rimChrome : P.spokeSilver);
+  for (let x=-22; x<=-12; x++) for (let z=-4; z<=4; z++)
+    fb.set(x, 24, z, ev(x+z)===0 ? P.basketTan : P.basketDark);          // basket floor
+  for (let y=25; y<=28; y++){
+    for (let x=-22; x<=-12; x++){
+      fb.set(x, y, -4, ev(x+y)===0 ? P.basketTan : P.basketDark);
+      fb.set(x, y, 4,  ev(x+y)===0 ? P.basketTan : P.basketDark);
+    }
+    for (let z=-4; z<=4; z++){
+      fb.set(-22, y, z, ev(y+z)===0 ? P.basketTan : P.basketDark);
+      fb.set(-12, y, z, ev(y+z)===0 ? P.basketTan : P.basketDark);
+    }
+  }
+  for (let x=-22; x<=-12; x++){ fb.set(x, 28, -4, P.basketDark); fb.set(x, 28, 4, P.basketDark); }
+  for (let z=-4; z<=4; z++){ fb.set(-22, 28, z, P.basketDark); fb.set(-12, 28, z, P.basketDark); }
+  // basket cargo
+  for (let z=-3; z<=3; z++)
+    fb.cylinderZ(-18, 30.2, z, z, 1.7, 0, Math.floor((z+3)/2)%2===0 ? P.towelBlue : P.towelWhite);
+  fb.ellipsoid(-13.5, 29.6, 2.2, 3.2, 1.2, 1.1, P.baguetteCrust);
+  fb.set(-15, 30.4, 2.2, P.leatherLight); fb.set(-13.4, 30.6, 2.2, P.leatherLight); fb.set(-11.8, 30.2, 2.2, P.leatherLight);
+  fb.box(-15, 29, -2.7, -13, 30, -1.3, P.fishTeal); fb.set(-15.4, 30.2, -2, P.fishFin);
+  // taillight
+  fb.box(-23.6, 20.8, -0.9, -22.6, 21.9, 0.9, P.lampIron);
+  fb.box(-24.2, 21, -0.6, -23.7, 21.8, 0.6, P.taillightRed, true);
+  const frameG = new THREE.Group(); hero.add(frameG); fb.bake(frameG);
+
+  // ---- rear wheel ----
+  R.rearWheel = new THREE.Group(); R.rearWheel.position.set(-1.28, 0.96, 0); hero.add(R.rearWheel);
+  const rwb = new VoxelBuilder(V); wheelVB(rwb, true); rwb.bake(R.rearWheel);
+
+  // ---- steering (fork, bars, headlight) ----
+  R.steer = new THREE.Group(); R.steer.position.set(0.86, 2.02, 0); hero.add(R.steer);
+  const sb = new VoxelBuilder(V);
+  sb.box(-0.6, -1, -2.2, 0.8, 0.2, 2.2, P.frameTealDark);
+  sb.line(0.2, -0.6, 1.7, 5.25, -13.25, 1, 1.15, P.frameTeal);
+  sb.line(0.2, -0.6, -1.7, 5.25, -13.25, -1, 1.15, P.frameTeal);
+  sb.box(-0.8, 0.4, -0.8, 0.2, 2.4, 0.8, P.lampIron);
+  for (const s of [1,-1]){
+    sb.line(0, 2.2, 0, -1, 2.7, s*2, 0.7, P.rimChrome);
+    sb.line(-1, 2.7, s*2, -2.2, 3.5, s*5, 0.7, P.rimChrome);
+    sb.line(-2.2, 3.5, s*5, -3, 4, s*6.5, 0.7, P.rimChrome);
+    sb.line(-3, 4, s*6.5, -2.0, 3.6, s*5.6, 1.05, P.leatherBrown);
+  }
+  sb.box(2.6, -2.4, -1.3, 4.6, -0.4, 1.3, P.brassGold);                   // headlight housing
+  sb.box(4.6, -2.0, -1.0, 4.9, -0.8, 1.0, P.headlightGlow, true);         // lens
+  for (let a=-0.12*Math.PI; a<=0.6*Math.PI; a+=0.04)                      // front fender
+    for (const rr of [13.1, 13.85]) for (let z=-1; z<=1; z++)
+      sb.set(Math.round(5.25+rr*Math.cos(a)), Math.round(-13.25+rr*Math.sin(a)), z, rr>13.4?P.rimChrome:P.spokeSilver);
+  sb.bake(R.steer);
+  R.frontWheel = new THREE.Group(); R.frontWheel.position.set(0.42, -1.06, 0); R.steer.add(R.frontWheel);
+  const fwb = new VoxelBuilder(V); wheelVB(fwb, false); fwb.bake(R.frontWheel);
+
+  // headlight spotlight + additive beam cone
+  R.headLight = new THREE.SpotLight(0xFFE9B0, 0, 18, 0.46, 0.55, 1.0);
+  R.headLight.position.set(0.36, -0.12, 0); R.steer.add(R.headLight);
+  const ht = new THREE.Object3D(); ht.position.set(4.5, -1.4, 0); R.steer.add(ht);
+  R.headLight.target = ht;
+  const beamGeo = new THREE.ConeGeometry(0.55, 2.6, 14, 1, true); beamGeo.translate(0, -1.3, 0);
+  R.beamMat = new THREE.MeshBasicMaterial({ color:0xFFEDB8, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide });
+  const beam = new THREE.Mesh(beamGeo, R.beamMat);
+  beam.rotation.z = Math.PI/2; beam.position.set(0.42, -0.12, 0); R.steer.add(beam);
+
+  // ---- crank & pedals ----
+  R.crank = new THREE.Group(); R.crank.position.set(-0.24, 0.88, 0); hero.add(R.crank);
+  const cb = new VoxelBuilder(V);
+  for (let x=-5; x<=5; x++) for (let y=-5; y<=5; y++){
+    const r = Math.hypot(x,y);
+    if (r>=3.0 && r<=4.4){
+      const tooth = ev(Math.floor((Math.atan2(y,x)+Math.PI)/(Math.PI/9)))===0;
+      if (!(r>3.9 && !tooth)){ cb.set(x,y,1,P.rimChrome); cb.set(x,y,2,P.spokeSilver); }
+    }
+  }
+  cb.box(-0.8, -0.9, 2.6, 4.6, 0.9, 4.4, P.rimChrome);
+  cb.box(-4.6, -0.9, -4.4, 0.8, 0.9, -2.6, P.rimChrome);
+  cb.bake(R.crank);
+  const pedalVB2 = new VoxelBuilder(V);
+  pedalVB2.box(-2.4, -0.7, -1.4, 2.4, 0.7, 1.4, P.tireCharcoal);
+  pedalVB2.box(-2.4, 0.2, -1.4, 2.4, 0.7, 1.4, P.spokeSilver);
+  pedalVB2.set(0, 0, 0, P.rimChrome);
+  R.pedalR = new THREE.Group(); R.pedalR.position.set(0.368, 0, 0.28); R.crank.add(R.pedalR); pedalVB2.bake(R.pedalR);
+  const pedalVB3 = new VoxelBuilder(V);
+  pedalVB3.box(-2.4, -0.7, -1.4, 2.4, 0.7, 1.4, P.tireCharcoal);
+  pedalVB3.box(-2.4, 0.2, -1.4, 2.4, 0.7, 1.4, P.spokeSilver);
+  pedalVB3.set(0, 0, 0, P.rimChrome);
+  R.pedalL = new THREE.Group(); R.pedalL.position.set(-0.368, 0, -0.28); R.crank.add(R.pedalL); pedalVB3.bake(R.pedalL);
+
+  // ---- chain + traveling highlight links ----
+  const chb = new VoxelBuilder(V);
+  chb.line(-4, 15.2, 1.5, -17.4, 14.9, 1.5, 0.55, P.chainDark);
+  chb.line(-4, 7.0, 1.5, -17.4, 9.3, 1.5, 0.55, P.chainDark);
+  chb.bake(frameG);
+  R.chainHL = new THREE.InstancedMesh(new THREE.BoxGeometry(0.11, 0.07, 0.07),
+    new THREE.MeshBasicMaterial({ color:new THREE.Color(P.brassGold) }), 6);
+  R.chainHL.frustumCulled = false; hero.add(R.chainHL);
+  R.chainRuns = [
+    { ax:-1.392, ay:1.192, bx:-0.32, by:1.22, len:1.07 },   // upper, rear -> front
+    { ax:-0.32, ay:0.56, bx:-1.392, by:0.744, len:1.09 }    // lower, front -> rear
+  ];
+  R.chainPhase = 0;
+
+  // ---- brass bell ----
+  R.bell = new THREE.Group(); R.bell.position.set(-0.16, 0.39, 0.43); R.steer.add(R.bell);
+  const bb = new VoxelBuilder(V);
+  bb.box(-0.8, -0.6, -0.8, 0.8, 0, 0.8, P.lampIron);
+  bb.box(-0.6, 0.1, -0.6, 0.6, 0.6, 0.6, P.brassGold);
+  bb.set(0, 1.0, 0, P.goggleBrass);
+  bb.bake(R.bell);
+}
+
+/* ============================================================
+   PELICAN
+============================================================ */
+function buildPelican(){
+  const peli = new THREE.Group(); hero.add(peli); R.peli = peli;
+
+  // ---- torso ----
+  R.torso = new THREE.Group(); R.torso.position.set(-0.56, 2.48, 0); peli.add(R.torso);
+  const tb = new VoxelBuilder(V);
+  tb.ellipsoid(0, 0, 0, 7.5, 6.0, 5.5, P.pelicanWhite);
+  tb.ellipsoid(0.5, -2.2, 0, 6.2, 4.0, 4.4, P.pelicanShadow);            // warm-belly shadow (cool gray)
+  tb.ellipsoid(-0.5, 2.3, 0, 5.6, 4.0, 4.2, P.pelicanHi);                // back sheen
+  tb.ellipsoid(-3, 0, 4.6, 4.2, 3.4, 1.7, P.pelicanFeatherGrey);         // rear flank coverts
+  tb.ellipsoid(-3, 0, -4.6, 4.2, 3.4, 1.7, P.pelicanFeatherGrey);
+  tb.ellipsoid(5.6, -1.2, 0, 3.2, 3.6, 3.6, P.pelicanHi);                // chest fluff
+  tb.bake(R.torso);
+
+  // ---- tail fan ----
+  R.tail = new THREE.Group(); R.tail.position.set(-0.4, 0, 0); R.torso.add(R.tail);
+  const tl = new VoxelBuilder(V);
+  for (let k=0; k<7; k++){
+    const z = -3 + k;
+    const col = (k===0||k===6) ? P.pelicanTipCharcoal : ((k===1||k===5) ? P.pelicanFeatherGrey : P.pelicanWhite);
+    tl.line(0, 0.2 + Math.abs(z)*0.15, z, -4.6 - (2.5-Math.abs(z))*0.35, 1.7, z*1.5, 0.8, col);
+  }
+  tl.bake(R.tail);
+
+  // ---- neck ----
+  R.neck = new THREE.Group(); R.neck.position.set(0.34, 0.38, 0); R.torso.add(R.neck);
+  const nb = new VoxelBuilder(V);
+  nb.line(0, 0, 0, 0.9, 2.2, 0, 2.4, P.pelicanWhite);
+  nb.line(0.9, 2.2, 0, 1.7, 4.2, 0, 2.2, P.pelicanWhite);
+  nb.line(1.7, 4.2, 0, 1.8, 6.4, 0, 2.0, P.pelicanHi);
+  nb.line(1.8, 6.4, 0, 1.75, 8.25, 0, 2.0, P.pelicanWhite);
+  nb.bake(R.neck);
+
+  // ---- head + beak ----
+  R.head = new THREE.Group(); R.head.position.set(0.14, 0.66, 0); R.neck.add(R.head);
+  const hb = new VoxelBuilder(V);
+  hb.ellipsoid(0, 0, 0, 4.2, 3.8, 3.6, P.pelicanWhite);
+  hb.ellipsoid(1.2, 0.9, 0, 3.0, 2.6, 2.8, P.pelicanHi);
+  hb.set(-2, 3.4, 0, P.crestCream); hb.set(-2.6, 4.0, 0, P.crestCream); hb.set(-3.2, 4.4, 0, P.crestCream);
+  hb.set(-2.6, 4.6, 0.8, P.crestCream); hb.set(-2.6, 4.6, -0.8, P.crestCream);
+  for (let i=0; i<19; i++){                                              // arched upper beak
+    const xi = 2.5 + i*0.75, u = (xi-2.5)/14.25;
+    const yC = 1.9 - u*1.3, hh = 1.25 - u*0.75, zH = 1.7 - u*1.0;
+    hb.box(xi-0.45, yC-hh, -zH, xi+0.45, yC+hh, zH, P.beakGold);
+    hb.box(xi-0.45, yC+hh-0.55, -zH*0.4, xi+0.45, yC+hh, zH*0.4, P.beakLight);
+  }
+  hb.box(16.4, 0.2, -1.2, 17.3, 1.0, 1.2, P.beakHook);                   // hooked tip
+  hb.set(17.4, -0.3, 0, P.beakHook); hb.set(17.5, -0.9, 0, P.beakHook);
+  hb.set(3.4, 2.6, 0.9, P.beakHook); hb.set(3.4, 2.6, -0.9, P.beakHook); // nostrils
+  for (const s of [1,-1]){                                               // ringed glossy eyes
+    for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++)
+      hb.set(1.5+dx, 1.5+dy, s*3.8, P.eyeRing);
+    for (let dx=0; dx<2; dx++) for (let dy=0; dy<2; dy++)
+      hb.set(1+dx, 1+dy, s*4.0, P.eyeBlack);
+    hb.set(2, 2, s*4.05, P.eyeGleam);
+  }
+  hb.bake(R.head);
+  // eyelids for blinking
+  const lidGeo = new THREE.BoxGeometry(0.19, 0.19, 0.05);
+  const lidMat = new THREE.MeshLambertMaterial({ color:new THREE.Color(P.pelicanShadow) });
+  R.lids = [];
+  for (const s of [1,-1]){
+    const lid = new THREE.Mesh(lidGeo, lidMat);
+    lid.position.set(0.16, 0.16, s*0.368); lid.scale.y = 0.06; lid.visible = false;
+    R.head.add(lid); R.lids.push(lid);
+  }
+
+  // ---- springy gular pouch ----
+  R.pouch = new THREE.Group(); R.pouch.position.set(0.16, 0.02, 0); R.head.add(R.pouch);
+  const pb = new VoxelBuilder(V);
+  for (let x=0; x<=14; x++)
+    for (let y=-8; y<=1; y++)
+      for (let z=-3; z<=3; z++){
+        const ex=(x-6.6)/7.3, ey=(y+2.7)/4.7, ez=z/2.3;
+        const yTop = 0.9 - (x/14)*0.85;
+        if (ex*ex+ey*ey+ez*ez <= 1 && y <= yTop){
+          const col = (x>10.5) ? P.pouchSoft : ((y<-4.5 || x<3) ? P.pouchCoral : P.pouchAmber);
+          pb.set(x, y, z, col);
+        }
+      }
+  pb.bake(R.pouch);
+
+  // ---- peeking fish ----
+  R.fish = new THREE.Group(); R.fish.position.set(10.8, -0.2, 0.15); R.pouch.add(R.fish);
+  const fbv = new VoxelBuilder(V);
+  fbv.ellipsoid(0, 0, 0, 2.6, 1.2, 0.9, P.fishTeal);
+  fbv.box(-2.4, -0.8, -0.6, 2.0, -0.3, 0.6, P.fishBelly);
+  fbv.set(1.4, 0.4, 0.9, P.eyeBlack); fbv.set(1.4, 0.4, -0.9, P.eyeBlack);
+  fbv.set(-3.2, 0.4, 0, P.fishFin); fbv.set(-3.6, 0.9, 0, P.fishFin); fbv.set(-3.6, -0.2, 0, P.fishFin);
+  fbv.set(0, 1.2, 0.2, P.fishFin); fbv.set(0, 1.2, -0.2, P.fishFin);
+  fbv.bake(R.fish);
+
+  // ---- helmet ----
+  R.helmet = new THREE.Group(); R.head.add(R.helmet); R.helmet.visible = false;
+  const hmb = new VoxelBuilder(V);
+  for (let x=-5; x<=5; x++) for (let y=1; y<=5; y++) for (let z=-5; z<=5; z++){
+    const ex=x/4.6, ey=(y-0.8)/3.6, ez=z/4.2;
+    if (ex*ex+ey*ey+ez*ez <= 1) hmb.set(x,y,z, P.helmetRed);
+  }
+  for (let x=-4; x<=4; x++) for (let y=1; y<=4; y++) for (let z=-1; z<=1; z++)
+    if (hmb.has(x,y,z)) hmb.set(x,y,z, P.helmetStripe);
+  for (const s of [1,-1]) hmb.line(2.8, 0.8, s*3.4, 1.2, -2.2, s*3.2, 0.5, P.helmetStrap);
+  hmb.bake(R.helmet);
+
+  // ---- aviator goggles ----
+  R.goggles = new THREE.Group(); R.head.add(R.goggles); R.goggles.visible = false;
+  const gb = new VoxelBuilder(V);
+  for (const s of [1,-1]){
+    gb.ellipsoid(3.0, 1.7, s*1.9, 1.5, 1.4, 1.2, P.goggleBrass);
+    gb.ellipsoid(3.3, 1.7, s*1.9, 1.0, 0.95, 0.85, P.goggleLens, true);
+    for (let a=0.18*Math.PI; a<=0.95*Math.PI; a+=0.14){
+      const px = 4.0*Math.cos(a), pz = s*4.0*Math.sin(a);
+      gb.set(Math.round(px), 1.7, Math.round(pz), P.helmetStrap);
+      gb.set(Math.round(px*0.9), 2.3, Math.round(pz*0.9), P.helmetStrap);
+    }
+  }
+  gb.bake(R.goggles);
+
+  // ---- fluttering scarf (4 chained segments) ----
+  R.scarf = [];
+  let prev = new THREE.Group();
+  prev.position.set(4.2*V, 4.6*V, 0.9*V); R.torso.add(prev); R.scarfRoot = prev;
+  for (let i=0; i<4; i++){
+    const seg = new THREE.Group();
+    seg.position.set(-1.7*V, -0.2*V, 0);
+    const svb = new VoxelBuilder(V);
+    svb.box(-1.8, -0.7, -0.8, 0, 0.7, 0.8, P.scarfCoral);
+    svb.box(-1.8, 0.35, -0.8, 0, 0.7, 0.8, P.scarfStripe);
+    svb.bake(seg);
+    prev.add(seg); R.scarf.push(seg); prev = seg;
+  }
+
+  // ---- wings (mirrored pair) ----
+  R.wings = [];
+  for (const side of [1,-1]){
+    const g = new THREE.Group(); peli.add(g);
+    const b = new VoxelBuilder(V);
+    b.ellipsoid(0.6, -0.4, 0, 2.8, 2.6, 2.3, P.pelicanWhite);
+    b.line(0, -0.2, 0, 6, -1.8, -0.2, 1.7, P.pelicanWhite);
+    b.line(6, -1.8, -0.2, 10.5, -2.6, -0.2, 1.35, P.pelicanHi);
+    b.box(9.3, -4.1, -2.6, 12.3, -2.3, 2.6, P.pelicanWhite);
+    for (let x=9.3; x<=12.3; x++) for (let z=-2.6; z<=2.6; z++) b.set(x, -4.1, z, P.pelicanShadow);
+    for (let k=0; k<6; k++){
+      const zf = side*(2.2 - k*0.9);
+      const col = k>=4 ? P.pelicanTipCharcoal : (ev(k) ? P.pelicanHi : P.pelicanWhite);
+      b.line(12.1, -3.1 + k*0.12, zf, 14.4 - k*0.55, -2.2 + k*0.22, zf, 0.6, col);
+    }
+    b.bake(g);
+    R.wings.push(g);
+  }
+
+  // ---- 2-bone IK legs ----
+  R.legs = [];
+  for (const side of [1,-1]){
+    const hip = new THREE.Group(); peli.add(hip);
+    const thigh = new THREE.Group(); hip.add(thigh);
+    const tvb = new VoxelBuilder(V);
+    tvb.ellipsoid(1.5, 0, 0, 2.8, 2.6, 2.4, P.pelicanWhite);
+    tvb.line(3.5, 0, 0, 6.5, 0, 0, 2.0, P.pelicanWhite);
+    tvb.line(6.5, 0, 0, 8.2, 0, 0, 1.7, P.pelicanShadow);
+    tvb.line(8.2, 0, 0, 10.75, 0, 0, 1.5, P.legOrange);
+    tvb.bake(thigh);
+    const shin = new THREE.Group(); shin.position.set(L1, 0, 0); thigh.add(shin);
+    const svb = new VoxelBuilder(V);
+    svb.box(-0.8, -1.2, -1.2, 0.8, 1.2, 1.2, P.legDark);
+    svb.line(0, 0, 0, 6.5, 0, 0, 1.35, P.legOrange);
+    svb.line(6.5, 0, 0, 10.75, 0, 0, 1.0, P.legOrange);
+    svb.bake(shin);
+    const foot = new THREE.Group(); foot.position.set(L2, 0, 0); shin.add(foot);
+    const ftb = new VoxelBuilder(V);
+    ftb.box(0, -0.4, -1.3, 2.4, 0.7, 1.3, P.legOrange);
+    for (let k=-1; k<=1; k++)
+      ftb.box(2.4, -0.4, k*1.1-0.45, 3.4, 0.4, k*1.1+0.45, k===0 ? P.legOrange : P.legDark);
+    ftb.box(2.2, -0.4, -1.0, 3.2, -0.1, 1.0, P.legDark); // webbing
+    ftb.bake(foot);
+    R.legs.push({ side, hip, thigh, shin, foot });
+  }
+}
+
+/* ============================================================
+   WORLD — boardwalk chunks, beach, ocean, harbor
+============================================================ */
+const chunks = [], crabs = [], lampLights = [], lampChunks = [], gulls = [], boats = [];
+
+function buildChunk(i){
+  const g = new THREE.Group();
+  const vb = new VoxelBuilder(W), gv = new VoxelBuilder(W);
+  const rnd = srand(i*911+13);
+  // deck planks (transverse, 2-vox strips)
+  const plankCols = [P.plankLight, P.plankMid, P.plankDark, P.plankDriftwood];
+  for (let p=0; p<16; p++){
+    const col = plankCols[Math.floor(rnd()*4)];
+    for (let x=p*2; x<p*2+2; x++) for (let z=-11; z<=11; z++) vb.set(x, -0.5, z, col);
+  }
+  for (const bz of [-9, 0, 9]) for (let x=0; x<32; x++) vb.set(x, -1.5, bz, P.pilingWood); // under-beams
+  for (const px of [0, 16]) for (let y=-6; y<=-2; y++){                                    // pilings
+    vb.set(px, y, -9, P.pilingWood); vb.set(px+1, y, -9, P.pilingWood);
+  }
+  for (let x=0; x<32; x++){ vb.set(x, 0, 11, P.plankDark); }                               // curb
+  for (const bx of [3, 19]){                                                               // bollards
+    for (let y=0; y<=2; y++) vb.set(bx, y, 11, P.lighthouseWhite);
+    vb.set(bx, 3, 11, P.plankDark);
+  }
+  for (const rx of [0, 16]) for (let y=0; y<=4; y++) vb.set(rx, y, -10, P.pilingWood);     // rail posts
+  for (let x=0; x<32; x++) vb.set(x, 4, -10, P.pilingWood);                                // top rail
+  for (const x0 of [0, 16]) for (let xx=0; xx<=16; xx++){                                  // sagging rope
+    const y = 2 - 1.0*Math.sin(Math.PI*xx/16);
+    vb.set(x0+xx, Math.round(y), -10, P.ropeHemp);
+  }
+  // harbor lamp posts every 16 units
+  if (i % 2 === 0){
+    const lx = 2;
+    for (let y=0; y<=12; y++) vb.set(lx, y, -8, P.lampIron);
+    vb.set(lx, 13, -8, P.lampIron); vb.set(lx, 13.5, -9, P.lampIron); vb.set(lx, 13, -10, P.lampIron);
+    for (const [dx,dz] of [[-1,-11],[1,-11],[-1,-9],[1,-9]])
+      for (let y=11; y<=13; y++) vb.set(lx+dx, y, dz, P.lampIron);
+    for (let dx=-1; dx<=1; dx++) for (let dz=-11; dz<=-9; dz++){
+      vb.set(lx+dx, 10.4, dz, P.lampIron); vb.set(lx+dx, 13.6, dz, P.lampIron);
+    }
+    gv.set(lx, 11.5, -10, P.lampGlow, true); gv.set(lx, 12.5, -10, P.lampGlow, true);
+    const pl = new THREE.PointLight(0xFFD980, 0, 9, 1.6);
+    pl.position.set(2*W, 12*W, -10*W); g.add(pl);
+    lampLights.push(pl); lampChunks.push(g);
+  }
+  // sand + dunes
+  for (let x=0; x<32; x++) for (let z=12; z<=56; z++){
+    const dune = (z>=46) ? Math.max(0, Math.min(3, Math.round(1.8*Math.sin(x*0.35+i*2.7)+1.6*Math.sin(z*0.23)))) : 0;
+    const top = -1 + dune;
+    for (let y=-1; y<=top; y++)
+      vb.set(x, y, z, (dune>0 && y===top) ? P.sandMid : (ev(x+z*2)%9 < 3 ? P.sandMid : P.sandLight));
+  }
+  // sea oats
+  for (let k=0; k<6; k++){
+    const gx = Math.floor(rnd()*32), gz = 12 + Math.floor(rnd()*2);
+    const hgt = 2 + Math.floor(rnd()*3);
+    for (let y=0; y<hgt; y++) vb.set(gx, y, gz, ev(y) ? P.grassGreen : P.grassLight);
+    vb.set(gx, hgt, gz, P.ropeHemp);
+  }
+  // beach umbrellas + towels
+  for (let u=0; u<2; u++){
+    const px = 4 + Math.floor(rnd()*24), pz = 24 + Math.floor(rnd()*18);
+    const aqua = rnd() < 0.5;
+    const cA = aqua ? P.umbrellaAqua : P.umbrellaCoral, cB = aqua ? P.umbrellaYellow : P.umbrellaCream;
+    for (let y=-1; y<8; y++) vb.set(px - Math.round((y+1)*0.26), y, pz, P.pilingWood);
+    for (let dx=-3; dx<=3; dx++) for (let dz=-3; dz<=3; dz++){
+      const rr = Math.hypot(dx,dz); if (rr > 3.2) continue;
+      const hh = Math.round(1.8 - rr*0.5); if (hh < 0) continue;
+      const wedge = ev(Math.floor((Math.atan2(dz,dx)+Math.PI)/(Math.PI/4)));
+      for (let h=0; h<=hh; h++) vb.set(px-2.6+dx, 7.5+h, pz+dz, wedge ? cA : cB);
+    }
+    for (let tx=0; tx<7; tx++) for (let tz=0; tz<5; tz++)
+      vb.set(px-4+tx, -1, pz+4+tz, ev(tx) ? P.towelBlue : P.towelWhite);
+  }
+  // starfish & driftwood
+  for (let s=0; s<2; s++){
+    const sx = Math.floor(rnd()*30), sz = 14 + Math.floor(rnd()*26);
+    vb.set(sx, -1, sz, P.starfish); vb.set(sx+1, -1, sz, P.starfish); vb.set(sx-1, -1, sz, P.starfish);
+    vb.set(sx, -1, sz+1, P.starfish); vb.set(sx, -1, sz-1, P.starfish); vb.set(sx+2, -1, sz, P.starfish);
+  }
+  const dwx = Math.floor(rnd()*24);
+  for (let k=0; k<6; k++){ vb.set(dwx+k, -1, 26, P.plankDriftwood); if (ev(k)) vb.set(dwx+k, 0, 26, P.plankDriftwood); }
+  vb.bake(g); gv.bake(g);
+  // scuttling crab (animated, separate mesh)
+  const crabG = new THREE.Group(); g.add(crabG);
+  const cvb = new VoxelBuilder(W);
+  cvb.box(-1, 0, -1.5, 1, 1.5, 1.5, P.crabOrange);
+  cvb.set(1.6, 1, 1.1, P.crabOrange); cvb.set(1.6, 1, -1.1, P.crabOrange);
+  cvb.set(2.2, 1.6, 1.1, P.crabOrange); cvb.set(2.2, 1.6, -1.1, P.crabOrange);
+  cvb.set(0.6, 2, 0.8, P.eyeGleam); cvb.set(0.6, 2, -0.8, P.eyeGleam);
+  cvb.set(0.6, 2.6, 0.8, P.eyeBlack); cvb.set(0.6, 2.6, -0.8, P.eyeBlack);
+  cvb.bake(crabG);
+  const cx = 3 + Math.floor(rnd()*26), cz = 16 + Math.floor(rnd()*24);
+  crabG.position.set(cx*W, -1*W, cz*W);
+  crabs.push({ g:crabG, x0:cx, ph:rnd()*6.28 });
+  g.position.x = -36 + i*CHUNK_LEN;
+  worldG.add(g);
+  chunks.push(g);
+}
+
+function buildLighthouse(){
+  const g = new THREE.Group(); g.position.set(12, 0, -28); harbor.add(g);
+  const b = new VoxelBuilder(W), gv = new VoxelBuilder(W);
+  for (let x=-9; x<=9; x++) for (let z=-7; z<=7; z++) for (let y=-8; y<=1; y++){  // rocky islet
+    const ex=x/9, ey=(y+4)/6, ez=z/7;
+    if (ex*ex+ey*ey+ez*ez <= 1) b.set(x,y,z, vhash(x,y,z)<0.2 ? P.mossGreen : P.rockSlate);
+  }
+  for (let y=2; y<=27; y++){                                                       // tapered banded tower
+    const r = 4.4 - (y-2)*0.07;
+    const band = ev(Math.floor(y/4));
+    for (let x=-5; x<=5; x++) for (let z=-5; z<=5; z++){
+      const rr = Math.hypot(x,z);
+      if (rr<=r && rr>=r-1.3) b.set(x,y,z, band ? P.lighthouseRed : P.lighthouseWhite);
+    }
+  }
+  for (let x=-5; x<=5; x++) for (let z=-5; z<=5; z++){                              // gallery deck
+    const rr = Math.hypot(x,z);
+    if (rr<=4.6 && rr>3.0) b.set(x,28,z, P.lampIron);
+  }
+  for (let k=0; k<8; k++){
+    const a = k*Math.PI/4;
+    b.set(Math.round(4.2*Math.cos(a)), 29, Math.round(4.2*Math.sin(a)), P.lampIron);
+  }
+  for (let y=29; y<=32; y++) for (const [dx,dz] of [[2,2],[2,-2],[-2,2],[-2,-2]])
+    b.set(dx, y, dz, P.lampIron);
+  for (let y=29; y<=32; y++){ gv.set(0,y,0,P.lampGlow,true); gv.set(1,y,0,P.lampGlow,true); gv.set(0,y,1,P.lampGlow,true); gv.set(1,y,1,P.lampGlow,true); }
+  b.box(-3,33,-3,3,33,3, P.lighthouseRed); b.box(-2.4,34,-2.4,2.4,34,2.4, P.lighthouseRed);
+  b.box(-1.4,35,-1.4,1.4,35,1.4, P.lighthouseRed);
+  b.set(0,36,0, P.brassGold); b.set(0,37,0, P.brassGold);
+  b.bake(g); gv.bake(g);
+  // rotating twin beam
+  R.beamMatLH = new THREE.MeshBasicMaterial({ color:new THREE.Color(P.lampGlow), transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide });
+  R.beamG = new THREE.Group(); R.beamG.position.set(0, 30.5*W, 0); g.add(R.beamG);
+  const coneGeo = new THREE.ConeGeometry(2.2, 14, 16, 1, true); coneGeo.translate(0, -7, 0);
+  const c1 = new THREE.Mesh(coneGeo, R.beamMatLH); c1.rotation.z = Math.PI/2;
+  const c2 = new THREE.Mesh(coneGeo, R.beamMatLH); c2.rotation.z = -Math.PI/2;
+  R.beamG.add(c1); R.beamG.add(c2);
+}
+
+function buildBoat(x0, z, seed){
+  const g = new THREE.Group(); g.position.set(x0, 0, z); harbor.add(g);
+  const b = new VoxelBuilder(W);
+  const rnd = srand(seed);
+  for (let x=-5; x<=5; x++){
+    const half = Math.max(1, Math.round(3 - Math.abs(x)*0.28));
+    for (let z2=-half; z2<=half; z2++){
+      b.set(x, -2, z2, P.hullNavy); b.set(x, -1, z2, P.hullNavy);
+      b.set(x, 0, z2, P.towelWhite); b.set(x, 1, z2, P.leatherBrown);
+    }
+  }
+  for (let y=2; y<=12; y++) b.set(2, y, 0, P.pilingWood);
+  for (let y=3; y<=11; y++){
+    const len = Math.round((11-y)*0.5) + 1;
+    for (let x=2-len; x<=1; x++) b.set(x, y, 0.8, P.sailCream);
+  }
+  for (let y=3; y<=7; y++){
+    const len = Math.round((7-y)*0.5) + 1;
+    for (let x=3; x<3+len; x++) b.set(x, y, 0.6, P.sailCream);
+  }
+  b.set(4, 13, 0, P.fishFin);
+  b.bake(g);
+  boats.push({ g, x0, z, p:rnd()*6.28 });
+}
+
+function buildCloud(px, py, pz, s){
+  const b = new VoxelBuilder(W);
+  b.ellipsoid(0, 0, 0, 4*s, 1.6*s, 2.4*s, P.cloudWhite);
+  b.ellipsoid(2.4*s, 0.4*s, 0.4*s, 2.6*s, 1.4*s, 1.8*s, P.cloudWhite);
+  b.ellipsoid(-2.2*s, 0.3*s, -0.3*s, 2.2*s, 1.2*s, 1.6*s, P.cloudWhite);
+  b.ellipsoid(0, -1.2*s, 0, 3.4*s, 0.9*s, 1.9*s, P.cloudShadow);
+  const { opaque } = b.bake(null);
+  if (opaque){ opaque.position.set(px, py, pz); harbor.add(opaque); }
+}
+
+function buildGull(px, py, pz, seed){
+  const g = new THREE.Group(); harbor.add(g);
+  const b = new VoxelBuilder(V);
+  b.ellipsoid(0, 0, 0, 2.2, 1.2, 1.2, P.cloudWhite);
+  b.set(2.4, 0.3, 0, P.legOrange);
+  b.set(-2.4, 0, 0, P.pelicanFeatherGrey);
+  b.set(1.2, 0.9, 0.6, P.eyeBlack); b.set(1.2, 0.9, -0.6, P.eyeBlack);
+  b.bake(g);
+  const wingGeoVB = new VoxelBuilder(V);
+  wingGeoVB.box(-1.2, 0, 0.6, 1.2, 0.4, 3.4, P.cloudWhite);
+  wingGeoVB.box(-1.0, 0.1, 3.4, 1.0, 0.5, 3.9, P.pelicanTipCharcoal);
+  const wl = new THREE.Group(); wingGeoVB.bake(wl); g.add(wl);
+  const wingGeoVB2 = new VoxelBuilder(V);
+  wingGeoVB2.box(-1.2, 0, -3.4, 1.2, 0.4, -0.6, P.cloudWhite);
+  wingGeoVB2.box(-1.0, 0.1, -3.9, 1.0, 0.5, -3.4, P.pelicanTipCharcoal);
+  const wr = new THREE.Group(); wingGeoVB2.bake(wr); g.add(wr);
+  const rnd = srand(seed);
+  gulls.push({ g, wl, wr, x0:px, y0:py, z0:pz, p1:rnd()*6.28, p2:rnd()*6.28, f1:0.1+rnd()*0.08, f2:0.15+rnd()*0.1 });
+}
+
+/* ---- animated voxel ocean ---- */
+const OC = { cols:64, rows:36, s:1.25, x0:-40, z0:-3.0, n:64*36 };
+let ocean;
+const oceanTiles = [], oceanBase = [];
+function buildOcean(){
+  const geoB = new THREE.BoxGeometry(1.24, 1.5, 1.24);
+  ocean = new THREE.InstancedMesh(geoB, new THREE.MeshLambertMaterial({ color:0xffffff }), OC.n);
+  ocean.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  ocean.receiveShadow = true; ocean.frustumCulled = false;
+  const deepC = new THREE.Color(P.oceanDeep), midC = new THREE.Color(P.oceanMid),
+        shalC = new THREE.Color(P.oceanShallow), foamC = new THREE.Color(P.oceanFoam);
+  let idx = 0;
+  for (let r=0; r<OC.rows; r++) for (let c=0; c<OC.cols; c++){
+    const x = OC.x0 + c*OC.s, z = OC.z0 - r*OC.s;
+    const u = Math.min(1, (-z-3)/43);
+    const base = new THREE.Color();
+    if (z > -10) base.copy(shalC).lerp(midC, 0.35);
+    else { base.copy(midC).lerp(deepC, Math.max(0, (u-0.45)*1.6)); }
+    oceanTiles.push({ x, z, base, foam: z > -10 });
+    oceanBase.push(foamC);
+    _m4.makeTranslation(x, -1.6, z); ocean.setMatrixAt(idx, _m4);
+    ocean.setColorAt(idx, base);
+    idx++;
+  }
+  scene.add(ocean);
+}
+
+/* ---- voxel sun & crescent moon ---- */
+let sunMesh, moonMesh, sunMat, moonMat;
+function buildCelestials(){
+  const sbb = new VoxelBuilder(0.3);
+  sbb.blob(0, 0, 0, 2.3, P.sunCore, true);
+  sbb.blob(1.8, 0.9, 0.5, 1.1, P.sunGold, true);
+  sbb.blob(-1.6, -0.7, -0.4, 0.9, P.sunGold, true);
+  sbb.blob(0.6, -1.5, 0.8, 0.8, P.sunGold, true);
+  sunMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:1 });
+  sunMesh = sbb.bake(null, sunMat).glow; scene.add(sunMesh);
+  const mbb = new VoxelBuilder(0.3);
+  for (let x=-3; x<=3; x++) for (let y=-3; y<=3; y++){
+    const inMain = x*x + y*y <= 9;
+    const off = (x-1.6)*(x-1.6) + (y-0.7)*(y-0.7) <= 5.3;
+    if (inMain && !off){ mbb.set(x, y, -0.5, P.moonPale, true); mbb.set(x, y, 0.5, P.moonPale, true); }
+  }
+  moonMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0 });
+  moonMesh = mbb.bake(null, moonMat).glow; scene.add(moonMesh);
+}
+
+function buildWorld(){
+  for (let i=0; i<CHUNKS; i++) buildChunk(i);
+  buildLighthouse();
+  buildBoat(-14, -16, 21); buildBoat(2, -21, 55); buildBoat(-27, -24, 91);
+  buildBoat(24, -19, 33);
+  const rc = srand(777);
+  for (let k=0; k<10; k++)
+    buildCloud(-36 + rc()*72, 9 + rc()*6, -20 - rc()*16, 0.7 + rc()*0.8);
+  for (let k=0; k<6; k++)
+    buildGull(-32 + rc()*64, 5.5 + rc()*5.5, -6 - rc()*18, 300+k*17);
+  buildOcean();
+  buildCelestials();
+}
+
+/* ============================================================
+   PARTICLE POOL
+============================================================ */
+class ParticlePool {
+  constructor(n){
+    this.n = n; this.cursor = 0; this.colDirty = false;
+    this.mesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.07, 0.07, 0.07),
+      new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.95 }), n);
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.frustumCulled = false;
+    this.p = [];
+    _c1.set(0xffffff);
+    for (let i=0; i<n; i++){
+      this.p.push({ x:0, y:0, z:0, vx:0, vy:0, vz:0, life:0, max:1, size:0.06, grav:0, r:1, g:1, b:1 });
+      _m4.makeScale(0,0,0); this.mesh.setMatrixAt(i, _m4);
+      this.mesh.setColorAt(i, _c1);
+    }
+    scene.add(this.mesh);
+  }
+  spawn(x,y,z, vx,vy,vz, life, size, hex, grav){
+    const p = this.p[this.cursor]; this.cursor = (this.cursor+1) % this.n;
+    p.x=x; p.y=y; p.z=z; p.vx=vx; p.vy=vy; p.vz=vz;
+    p.life = p.max = life; p.size = size; p.grav = grav;
+    _c1.set(hex); p.r=_c1.r; p.g=_c1.g; p.b=_c1.b;
+    this.colDirty = true;
+  }
+  update(dt){
+    const p = this.p;
+    for (let i=0; i<this.n; i++){
+      const q = p[i];
+      if (q.life <= 0) continue;
+      q.life -= dt;
+      if (q.life <= 0){ _m4.makeScale(0,0,0); this.mesh.setMatrixAt(i, _m4); continue; }
+      q.vy -= q.grav * dt;
+      q.x += q.vx*dt; q.y += q.vy*dt; q.z += q.vz*dt;
+      const s = q.size * (0.35 + 0.65 * q.life/q.max);
+      _m4.makeScale(s,s,s); _m4.setPosition(q.x, q.y, q.z);
+      this.mesh.setMatrixAt(i, _m4);
+      _c1.setRGB(q.r, q.g, q.b); this.mesh.setColorAt(i, _c1);
+      this.colDirty = true;
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.colDirty && this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
+}
+const particles = new ParticlePool(120);
+
+/* ============================================================
+   AUDIO ENGINE (procedural, muted by default)
+============================================================ */
+class AudioEngine {
+  constructor(){ this.ready = false; this.on = false; this.tickAcc = 0; }
+  ensure(){
+    if (this.ready) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = this.ctx = new AC();
+    this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
+    const sr = ctx.sampleRate, buf = ctx.createBuffer(1, 2*sr, sr), d = buf.getChannelData(0);
+    let b0=0, b1=0, b2=0;
+    for (let i=0; i<d.length; i++){
+      const w = Math.random()*2-1;
+      b0 = 0.997*b0 + 0.03*w; b1 = 0.985*b1 + 0.045*w; b2 = 0.92*b2 + 0.16*w;
+      d[i] = (b0+b1+b2+w*0.04) * 0.22;
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 420;
+    this.oceanG = ctx.createGain(); this.oceanG.gain.value = 0.05;
+    src.connect(lp); lp.connect(this.oceanG); this.oceanG.connect(this.master); src.start();
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.14;
+    const lg = ctx.createGain(); lg.gain.value = 0.03;
+    lfo.connect(lg); lg.connect(this.oceanG.gain); lfo.start();
+    this.ready = true;
+  }
+  setOn(v){
+    this.on = v;
+    if (v){
+      this.ensure();
+      if (this.ctx && this.ctx.resume) this.ctx.resume();
+      if (this.ready) this.master.gain.setTargetAtTime(0.9, this.ctx.currentTime, 0.2);
+    } else if (this.ready){
+      this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.1);
+    }
+  }
+  bell(){
+    if (!this.on || !this.ready) return;
+    const ctx = this.ctx, t0 = ctx.currentTime;
+    for (const [f, g] of [[1680, 0.16], [3420, 0.07], [840, 0.05]]){
+      const o = ctx.createOscillator(); o.type='sine';
+      o.frequency.value = f * (1 + (Math.random()-0.5)*0.012);
+      const gn = ctx.createGain();
+      gn.gain.setValueAtTime(g, t0);
+      gn.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.9);
+      o.connect(gn); gn.connect(this.master); o.start(t0); o.stop(t0 + 0.95);
+    }
+  }
+  squawk(){
+    if (!this.on || !this.ready) return;
+    const ctx = this.ctx, t0 = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type='sawtooth';
+    o.frequency.setValueAtTime(560, t0);
+    o.frequency.exponentialRampToValueAtTime(240, t0 + 0.38);
+    const bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value = 3.2;
+    bp.frequency.setValueAtTime(1050, t0);
+    bp.frequency.exponentialRampToValueAtTime(430, t0 + 0.38);
+    const gn = ctx.createGain();
+    gn.gain.setValueAtTime(0.0001, t0);
+    gn.gain.exponentialRampToValueAtTime(0.15, t0 + 0.03);
+    gn.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.42);
+    o.connect(bp); bp.connect(gn); gn.connect(this.master); o.start(t0); o.stop(t0 + 0.45);
+  }
+  tick(){
+    if (!this.on || !this.ready) return;
+    const ctx = this.ctx, t0 = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type='triangle';
+    o.frequency.value = 1900 + Math.random()*300;
+    const gn = ctx.createGain();
+    gn.gain.setValueAtTime(0.028, t0);
+    gn.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.03);
+    o.connect(gn); gn.connect(this.master); o.start(t0); o.stop(t0 + 0.04);
+  }
+}
+const audio = new AudioEngine();
+
+/* ============================================================
+   STATE, KINEMATICS & HELPERS
+============================================================ */
+const state = {
+  t:0, speed:0, targetSpeed:4.5, coast:false,
+  wheelAngle:0, crankAngle:0, crankSpeed:0, scroll:0,
+  flapTimer:0, wingSpread:0, flapPhase:0,
+  pouch:0, pouchV:0,
+  blinkT:2.5, blinkP:0, glanceT:3, glanceY:0, glanceTarget:0,
+  fishT:3, fishW:0, bellT:0, preset:'golden'
+};
+let camMode = 1, camTrans = null;
+
+const _ik = { thigh:0, shin:0 };
+function solveLegIK(hx, hy, px, py){
+  const dx = px-hx, dy = py-hy;
+  const maxReach = L1 + L2 - 0.015;
+  const d = Math.max(0.12, Math.min(Math.hypot(dx,dy), maxReach));
+  const cosA = Math.max(-1, Math.min(1, (L1*L1 + d*d - L2*L2) / (2*L1*d)));
+  const alpha = Math.acos(cosA);
+  _ik.thigh = Math.atan2(dy, dx) + alpha;      // knee bends forward (+X)
+  const kx = hx + Math.cos(_ik.thigh)*L1, ky = hy + Math.sin(_ik.thigh)*L1;
+  _ik.shin = Math.atan2(py-ky, px-kx);
+  return _ik;
+}
+function waveY(x, z, t, sc){
+  return -1.6 + 0.18*Math.sin(0.35*(x+sc) + 1.8*t) + 0.12*Math.cos(0.45*z - 1.3*t);
+}
+const CAMS = {
+  1:{ p:[4.6,3.6,5.4], t:[-0.1,1.9,0] },
+  2:{ p:[3.4,1.25,3.2], t:[-0.3,1.3,0] },
+  3:{ p:[5.2,2.7,1.6], t:[0.55,3.05,0] },
+  4:{ p:[-4.5,8.2,10.5], t:[0,1.0,0] },
+  5:{ p:[4.6,3.6,5.4], t:[-0.1,1.9,0] }
+};
+function setCamera(i){
+  camMode = i;
+  document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', +b.dataset.cam === i));
+  if (i === 5){ controls.autoRotate = true; return; }
+  controls.autoRotate = false;
+  const c = CAMS[i];
+  camTrans = {
+    fp: camera.position.clone(), tp: new THREE.Vector3(...c.p),
+    ft: controls.target.clone(), tt: new THREE.Vector3(...c.t), k: 0
+  };
+}
+
+/* ============================================================
+   BUILD EVERYTHING
+============================================================ */
+buildBicycle();
+buildPelican();
+buildWorld();
+
+/* ============================================================
+   HUD & INPUT
+============================================================ */
+const $ = s => document.querySelector(s);
+const teleEl = $('#tele'), kmhEl = $('#kmh'), panel = $('#panel');
+
+document.querySelectorAll('[data-time]').forEach(b =>
+  b.addEventListener('click', () => {
+    state.preset = b.dataset.time; presetTarget = PRESETS[state.preset];
+    document.querySelectorAll('[data-time]').forEach(x => x.classList.toggle('active', x === b));
+  }));
+document.querySelectorAll('[data-cam]').forEach(b =>
+  b.addEventListener('click', () => setCamera(+b.dataset.cam)));
+
+function clearModes(){ document.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('active')); }
+document.querySelectorAll('[data-mode]').forEach(b =>
+  b.addEventListener('click', () => {
+    const m = b.dataset.mode;
+    if (m === 'cruise'){ state.targetSpeed = 4.5; state.coast = false; $('#speed').value = 4.5*3.6; }
+    else if (m === 'sprint'){ state.targetSpeed = 8.2; state.coast = false; $('#speed').value = 8.2*3.6; }
+    else if (m === 'coast'){ state.coast = !state.coast; if (state.coast){ clearModes(); b.classList.add('active'); } return; }
+    clearModes(); b.classList.add('active');
+  }));
+$('#speed').addEventListener('input', e => {
+  state.targetSpeed = (+e.target.value)/3.6; state.coast = false; clearModes();
+  document.querySelector('[data-mode="cruise"]').classList.add('active');
+});
+
+const flairVis = { helmet:R.helmet, goggles:R.goggles, fish:R.fish };
+document.querySelectorAll('[data-flair]').forEach(b =>
+  b.addEventListener('click', () => {
+    const f = b.dataset.flair;
+    if (f === 'scarf'){ R.scarfRoot.visible = !R.scarfRoot.visible; b.classList.toggle('active', R.scarfRoot.visible); }
+    else { flairVis[f].visible = !flairVis[f].visible; b.classList.toggle('active', flairVis[f].visible); }
+  }));
+
+function ringBell(){
+  state.bellT = 0.5;
+  state.pouchV += 2.2;
+  audio.bell();
+  // golden sparkles at the bell
+  const sw = R.steer.rotation.y, cs = Math.cos(sw), sn = Math.sin(sw);
+  const bx = 0.86 + (-0.16*cs + 0.43*sn), bz = 0.16*sn + 0.43*cs, by = 2.41;
+  for (let k=0; k<12; k++){
+    const a = Math.random()*6.28, sp = 0.6 + Math.random()*1.2;
+    particles.spawn(bx, by, bz, Math.cos(a)*sp, 0.8+Math.random()*0.9, Math.sin(a)*sp,
+      0.5+Math.random()*0.4, 0.05, Math.random()<0.5 ? P.brassGold : P.headlightGlow, 0.6);
+  }
+}
+function triggerFlap(){
+  state.flapTimer = 2.2;
+  state.pouchV += 1.2;
+  audio.squawk();
+}
+function toggleSound(){
+  audio.setOn(!audio.on);
+  const b = document.querySelector('[data-act="sound"]');
+  b.classList.toggle('active', audio.on);
+}
+function snapshot(){
+  renderer.render(scene, camera);
+  const flash = $('#flash');
+  flash.style.transition = 'none'; flash.style.opacity = 0.7;
+  requestAnimationFrame(() => { flash.style.transition = 'opacity 0.45s ease'; flash.style.opacity = 0; });
+  const done = url => {
+    const a = document.createElement('a');
+    a.href = url; a.download = 'pelican_voxel_3d.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  };
+  renderer.domElement.toBlob ? renderer.domElement.toBlob(b => done(URL.createObjectURL(b)))
+    : done(renderer.domElement.toDataURL('image/png'));
+}
+document.querySelectorAll('[data-act]').forEach(b =>
+  b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    if (a === 'bell') ringBell();
+    else if (a === 'flap') triggerFlap();
+    else if (a === 'sound') toggleSound();
+    else if (a === 'shot') snapshot();
+  }));
+
+function togglePanel(){ panel.classList.toggle('collapsed'); }
+$('#collapse').addEventListener('click', togglePanel);
+if (window.innerWidth < 720) panel.classList.add('collapsed');
+setTimeout(() => $('#hint').classList.add('faded'), 8000);
+
+window.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const k = e.key;
+  if (k === ' '){ e.preventDefault(); triggerFlap(); }
+  else if (k === 'b' || k === 'B') ringBell();
+  else if (k === 'm' || k === 'M') toggleSound();
+  else if (k === 'p' || k === 'P') snapshot();
+  else if (k === 'h' || k === 'H') togglePanel();
+  else if (k >= '1' && k <= '5') setCamera(+k);
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ============================================================
+   ANIMATION LOOP (zero per-frame allocations)
+============================================================ */
+const clock = new THREE.Clock();
+const _grip = new THREE.Vector3();
+let teleAcc = 0, teleFrames = 0, dustAcc = 0, sprayAcc = 0, ffAcc = 0, tickAcc = 0;
+const foamColor = new THREE.Color(P.oceanFoam);
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = (state.t += dt);
+  const T = presetTarget;
+  const th = state.crankAngle;
+
+  /* ---- time-of-day interpolation ---- */
+  const kk = Math.min(1, dt*2.2);
+  cur.zen.lerp(T.zen, kk); cur.mid.lerp(T.mid, kk); cur.hor.lerp(T.hor, kk); cur.sunCol.lerp(T.sunCol, kk);
+  cur.hemiSky.lerp(T.hemiSky, kk); cur.hemiGnd.lerp(T.hemiGnd, kk);
+  cur.sunDir.lerp(T.dir, kk).normalize();
+  for (const key of ['sunI','hemiI','star','lamp','beam','head','sunOp','moonOp'])
+    cur[key] += (T[key] - cur[key]) * kk;
+  skyUni.uZenith.value.copy(cur.zen); skyUni.uMid.value.copy(cur.mid); skyUni.uHorizon.value.copy(cur.hor);
+  skyUni.uSunColor.value.copy(cur.sunCol); skyUni.uSunDir.value.copy(cur.sunDir);
+  skyUni.uStarIntensity.value = cur.star; skyUni.uTime.value = t;
+  dirLight.color.copy(cur.sunCol); dirLight.intensity = cur.sunI;
+  dirLight.position.copy(cur.sunDir).multiplyScalar(38);
+  hemi.color.copy(cur.hemiSky); hemi.groundColor.copy(cur.hemiGnd); hemi.intensity = cur.hemiI;
+  sunMat.opacity = cur.sunOp; sunMesh.visible = cur.sunOp > 0.02;
+  moonMat.opacity = cur.moonOp; moonMesh.visible = cur.moonOp > 0.02;
+  R.beamMatLH.opacity = 0.13 * cur.beam;
+  R.headLight.intensity = 20 * cur.head;
+  R.beamMat.opacity = 0.09 * cur.head;
+
+  /* ---- speed / drivetrain ---- */
+  const prevSpeed = state.speed;
+  const spdTarget = state.coast ? 0 : state.targetSpeed;
+  state.speed += (spdTarget - state.speed) * Math.min(1, dt*1.4);
+  if (state.coast && state.speed < 0.02) state.speed = 0;
+  const speedDelta = state.speed - prevSpeed;
+  state.scroll += state.speed * dt;
+  const wSpeed = state.speed / WHEEL_R;
+  state.wheelAngle += wSpeed * dt;
+  const cadTarget = state.coast ? 0 : wSpeed * 0.72;
+  state.crankSpeed += (cadTarget - state.crankSpeed) * Math.min(1, dt*3);
+
+  /* ---- bicycle rig ---- */
+  const swayA = 0.07*Math.sin(t*0.7) + 0.04*Math.sin(t*0.23);
+  R.steer.rotation.y = swayA;
+  R.crank.rotation.z = -th;
+  R.pedalR.rotation.z = th; R.pedalL.rotation.z = th;
+  R.rearWheel.rotation.z = -state.wheelAngle;
+  R.frontWheel.rotation.z = -state.wheelAngle;
+
+  // chain highlight links riding the two runs
+  state.chainPhase = (state.chainPhase + state.crankSpeed*0.35*dt) % 1;
+  if (state.chainPhase < 0) state.chainPhase += 1;
+  for (let r=0; r<2; r++) for (let k=0; k<3; k++){
+    const run = R.chainRuns[r];
+    const u = (k/3 + state.chainPhase) % 1;
+    _m4.makeTranslation(run.ax + (run.bx-run.ax)*u, run.ay + (run.by-run.ay)*u, 0.12);
+    R.chainHL.setMatrixAt(r*3 + k, _m4);
+  }
+  R.chainHL.instanceMatrix.needsUpdate = true;
+
+  // bell pulse
+  if (state.bellT > 0){
+    state.bellT = Math.max(0, state.bellT - dt);
+    R.bell.scale.setScalar(1 + 0.35*Math.sin((0.5-state.bellT)*34)*state.bellT*2);
+  } else R.bell.scale.setScalar(1);
+
+  /* ---- pelican secondary motion ---- */
+  const flapTarget = (state.coast || state.flapTimer > 0) ? 1 : 0;
+  state.wingSpread += (flapTarget - state.wingSpread) * Math.min(1, dt*3);
+  if (state.wingSpread > 0.03) state.flapPhase += dt*7.5;
+  state.flapTimer = Math.max(0, state.flapTimer - dt);
+
+  const bob = 0.03 * Math.sin(2*th);
+  const sway = 0.04 * Math.sin(th);
+  const flapLift = 0.05 * Math.sin(state.flapPhase) * state.wingSpread;
+  const hipX = -0.66 + sway, hipY = 2.06 + bob;
+
+  R.torso.position.set(-0.56 + sway, 2.48 + bob + flapLift, 0);
+  R.torso.rotation.z = -0.21 + 0.012*Math.sin(2*th);
+  R.neck.rotation.z = 0.19 + 0.02*Math.sin(2*th + 1.2);
+  R.head.rotation.z = 0.02 + 0.015*Math.sin(2*th + 2);
+
+  // curious glances
+  state.glanceT -= dt;
+  if (state.glanceT < 0){
+    state.glanceT = 4 + Math.random()*4;
+    const opts = [-0.55, -0.2, 0, 0, 0.35, 0.55, 0.2];
+    state.glanceTarget = opts[Math.floor(Math.random()*opts.length)];
+  }
+  state.glanceY += (state.glanceTarget - state.glanceY) * Math.min(1, dt*1.5);
+  R.head.rotation.y = state.glanceY + 0.04*Math.sin(t*0.6);
+  R.head.rotation.x = 0.02*Math.sin(t*0.5);
+
+  // blinking
+  state.blinkT -= dt;
+  if (state.blinkT < 0){ state.blinkT = 3 + Math.random()*2.5; state.blinkP = 0.13; }
+  if (state.blinkP > 0){
+    state.blinkP -= dt;
+    const kq = Math.max(0, state.blinkP)/0.13;
+    const closeAmt = 1 - Math.abs(kq - 0.5)*2;
+    const sc = Math.max(0.06, closeAmt*1.05);
+    R.lids[0].scale.y = sc; R.lids[1].scale.y = sc;
+    R.lids[0].visible = R.lids[1].visible = closeAmt > 0.08;
+  } else R.lids[0].visible = R.lids[1].visible = false;
+
+  // pouch spring-damper
+  state.pouchV += (Math.sin(2*th)*state.crankSpeed*0.25 + speedDelta*0.8) * dt;
+  state.pouchV += (-70*state.pouch - 9*state.pouchV) * dt;
+  state.pouch += state.pouchV * dt;
+  state.pouch = Math.max(-1.2, Math.min(1.2, state.pouch));
+  R.pouch.rotation.z = -0.20*state.pouch;
+  R.pouch.scale.y = 1 + 0.13*Math.max(-1, Math.min(1, state.pouch));
+
+  // fish tail wiggle
+  state.fishT -= dt;
+  if (state.fishT < 0){ state.fishT = 3 + Math.random()*3; state.fishW = 1; }
+  if (state.fishW > 0) state.fishW = Math.max(0, state.fishW - dt);
+  R.fish.rotation.y = 0.45*Math.sin(t*8) * state.fishW;
+  R.fish.rotation.z = 0.1*Math.sin(t*5) * state.fishW;
+
+  // tail & scarf
+  R.tail.rotation.z = 0.05*Math.sin(t*2.2 + 0.8);
+  R.tail.rotation.y = 0.03*Math.sin(t*1.7);
+  const wind = 0.25 + state.speed*0.06;
+  for (let i=0; i<4; i++){
+    const seg = R.scarf[i];
+    seg.rotation.y = Math.sin(t*3.2 - i*0.85) * (0.22 + 0.1*i) * wind;
+    seg.rotation.z = Math.sin(t*4.1 - i*1.1) * 0.12 * wind;
+    seg.rotation.x = -(0.08 + 0.05*i) - 0.12*Math.sin(t*3.3 - i*0.9)*wind;
+  }
+
+  // wings: cruise grip vs joyful flap
+  const cs = Math.cos(swayA), sn = Math.sin(swayA);
+  for (let i=0; i<2; i++){
+    const side = i === 0 ? 1 : -1;
+    const gx = 0.86 + (-0.24*cs + side*0.52*sn);
+    const gy = 2.34, shy = 2.66 + bob, shx = -0.34 + sway;
+    const wing = R.wings[i];
+    wing.position.set(shx, shy, side*0.44);
+    const cruiseZ = Math.atan2(gy - shy, gx - shx);
+    const spreadZ = 0.5 + 0.55*Math.sin(state.flapPhase);
+    wing.rotation.z = cruiseZ + (spreadZ - cruiseZ)*state.wingSpread;
+    wing.rotation.y = side*(-0.1 - 0.85*state.wingSpread);
+  }
+
+  // 2-bone IK legs
+  for (const L of R.legs){
+    const px = -0.24 + L.side*0.36*Math.cos(th);
+    const py = 0.88 - L.side*0.36*Math.sin(th);
+    L.hip.position.set(hipX, hipY, L.side*0.24);
+    const ik = solveLegIK(hipX, hipY, px, py);
+    L.thigh.rotation.z = ik.thigh;
+    L.shin.rotation.z = ik.shin - ik.thigh;
+    L.foot.rotation.z = (-0.18*Math.cos(th)*L.side) - ik.shin;
+  }
+
+  /* ---- world scrolling ---- */
+  for (const ch of chunks){
+    ch.position.x -= state.speed * dt;
+    if (ch.position.x < -40) ch.position.x += WRAP;
+  }
+  for (const cr of crabs){
+    cr.g.position.x = (cr.x0 + 1.8*Math.sin(t*1.3 + cr.ph)) * W;
+    cr.g.rotation.y = 0.25*Math.sin(t*1.3 + cr.ph + 1.2);
+  }
+  harbor.position.x -= state.speed*0.25*dt;
+  if (harbor.position.x < -40) harbor.position.x += 80;
+
+  for (let i=0; i<gulls.length; i++){
+    const g = gulls[i];
+    g.g.position.x = g.x0 + 7*Math.sin(t*g.f1 + g.p1);
+    g.g.position.z = g.z0 + 4*Math.sin(t*g.f2 + g.p2);
+    g.g.position.y = g.y0 + 1.2*Math.sin(t*0.3 + g.p1);
+    g.g.rotation.y = 0.8*Math.sin(t*g.f2 + g.p2);
+    const fl = 0.5 + 0.42*Math.sin(t*6.5 + i*1.7);
+    g.wl.rotation.x = -fl; g.wr.rotation.x = fl;
+  }
+  for (const bt of boats){
+    const wx = bt.x0 + harbor.position.x;
+    bt.g.position.y = waveY(wx, bt.z, t, state.scroll) + 0.12;
+    bt.g.rotation.x = 0.07*Math.sin(t*0.9 + bt.p);
+    bt.g.rotation.z = 0.09*Math.cos(0.45*bt.z - 1.3*t);
+  }
+  R.beamG.rotation.y = t*0.55;
+  for (let i=0; i<lampLights.length; i++)
+    lampLights[i].intensity = 3.2 * cur.lamp * (0.9 + 0.1*Math.sin(t*9 + i*2.4));
+
+  /* ---- ocean ---- */
+  const om = ocean;
+  for (let i=0; i<OC.n; i++){
+    const tile = oceanTiles[i];
+    const y = waveY(tile.x, tile.z, t, state.scroll);
+    _m4.makeTranslation(tile.x, y - 0.75, tile.z);
+    om.setMatrixAt(i, _m4);
+    _c1.copy(tile.base);
+    if (tile.foam){
+      const crest = (y + 1.6)/0.30;
+      const f = Math.max(0, Math.min(1, (crest - 0.7)*2.2)) * 0.8;
+      _c1.lerp(foamColor, f);
+    }
+    om.setColorAt(i, _c1);
+  }
+  om.instanceMatrix.needsUpdate = true;
+  if (om.instanceColor) om.instanceColor.needsUpdate = true;
+
+  /* ---- particle emitters ---- */
+  if (state.speed > 1.5){
+    dustAcc += dt * state.speed * 0.7;
+    while (dustAcc > 1){
+      dustAcc -= 1;
+      particles.spawn(-1.45, 0.06, (Math.random()-0.5)*0.4,
+        -(state.speed*0.45) - 0.3 - Math.random()*0.6, 0.25 + Math.random()*0.5, (Math.random()-0.5)*0.6,
+        0.45 + Math.random()*0.3, 0.06, Math.random() < 0.5 ? P.sandMid : P.plankDriftwood, 0.9);
+    }
+  }
+  sprayAcc += dt * (1.2 + state.speed*0.12);
+  while (sprayAcc > 1){
+    sprayAcc -= 1;
+    const ch = chunks[Math.floor(Math.random()*CHUNKS)];
+    const lx = (Math.random() < 0.5 ? 0 : 16) + Math.random();
+    particles.spawn(ch.position.x + lx*W, -1.42, -9*W,
+      (Math.random()-0.5)*0.8 - state.speed*0.2, 0.8 + Math.random()*0.9, (Math.random()-0.5)*0.4,
+      0.4 + Math.random()*0.3, 0.05, P.oceanFoam, 2.2);
+  }
+  if (cur.lamp > 1.3){
+    ffAcc += dt * 5;
+    while (ffAcc > 1){
+      ffAcc -= 1;
+      const ch = lampChunks[Math.floor(Math.random()*lampChunks.length)];
+      particles.spawn(ch.position.x + (2+ (Math.random()-0.5)*2)*W, (8+Math.random()*5)*W, (-10+(Math.random()-0.5)*2)*W,
+        (Math.random()-0.5)*0.3, 0.05 + Math.random()*0.1, (Math.random()-0.5)*0.3,
+        1.8 + Math.random(), 0.045, Math.random() < 0.7 ? P.lampGlow : P.brassGold, 0);
+    }
+  }
+  if (state.coast && state.speed > 0.4 && audio.on){
+    tickAcc += dt * (1 + state.speed*0.55);
+    if (tickAcc > 1){ tickAcc -= 1; audio.tick(); }
+  }
+  particles.update(dt);
+
+  /* ---- camera ---- */
+  if (camTrans){
+    camTrans.k += dt/0.6;
+    const kq = Math.max(0, Math.min(1, camTrans.k));
+    const e = kq*kq*(3-2*kq);
+    camera.position.lerpVectors(camTrans.fp, camTrans.tp, e);
+    controls.target.lerpVectors(camTrans.ft, camTrans.tt, e);
+    if (camTrans.k >= 1) camTrans = null;
+  }
+  controls.update();
+  sky.position.copy(camera.position);
+  sunMesh.position.copy(camera.position).addScaledVector(cur.sunDir, 68);
+  moonMesh.position.copy(camera.position).addScaledVector(cur.sunDir, 68);
+
+  /* ---- telemetry ---- */
+  teleAcc += dt; teleFrames++;
+  if (teleAcc >= 0.5){
+    const fps = Math.round(teleFrames/teleAcc);
+    const kmh = (state.speed*3.6).toFixed(1);
+    teleEl.innerHTML = 'FPS ' + fps + ' &middot; Voxels ' + (VOX_TOTAL/1000).toFixed(1) + 'k &middot; ' + kmh + ' km/h';
+    kmhEl.textContent = kmh + ' km/h';
+    teleAcc = 0; teleFrames = 0;
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

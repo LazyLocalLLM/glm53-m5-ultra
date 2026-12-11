@@ -1,0 +1,27 @@
+{
+  "selection_calibration_tps": 47.49457812979691,
+  "primary_tps": 46.02110118006762,
+  "reserved": [
+    {
+      "indices": [
+        6,
+        7,
+        8
+      ],
+      "median_tps": 44.84880401930856,
+      "reply_matches": 3
+    },
+    {
+      "indices": [
+        30,
+        31,
+        32
+      ],
+      "median_tps": 45.17971475000731,
+      "reply_matches": 3
+    }
+  ],
+  "engine_source_revision": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+  "zig_tree": "bc2c3a6e8563a72837603cf90b8e390bcac54602",
+  "measured_binary_sha256": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99"
+}

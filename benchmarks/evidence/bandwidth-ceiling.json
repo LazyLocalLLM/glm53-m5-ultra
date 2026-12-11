@@ -1,0 +1,143 @@
+{
+  "bandwidth_gbs": 1014.0,
+  "target_weight_gb": 22.83946752,
+  "weight_parts_gb": {
+    "layer": 9.56400384,
+    "expert": 12.7401984,
+    "head": 0.53526528
+  },
+  "draft": {
+    "streamed_weights_gb": 4.760251392,
+    "indexed_codebooks_gb": 0.15859712,
+    "borrowed_output_head_gb": 0.53526528,
+    "block_weight_estimate_gb": 5.295516672
+  },
+  "kv_bytes_per_position": 95232,
+  "weight_only_decode_tps": 44.39683189251515,
+  "contexts": [
+    {
+      "length": 1024,
+      "kv_allocated_gb": 0.097517568,
+      "ideal_selected_read_gb": 0.097517568,
+      "rated_dense_cache_read_tps": 52.317250737011946,
+      "rated_selected_cache_read_tps": 52.317250737011946,
+      "dense_cache_read_tps": 44.208076872775095,
+      "selected_cache_read_tps": 44.208076872775095,
+      "prefill_direct_tps_at_half_peak": 718.3502347327135,
+      "prefill_absorbed_tps_at_half_peak": 693.8034721752875
+    },
+    {
+      "length": 4096,
+      "kv_allocated_gb": 0.390070272,
+      "ideal_selected_read_gb": 0.206045184,
+      "rated_dense_cache_read_tps": 51.65836749508064,
+      "rated_selected_cache_read_tps": 52.0708745087592,
+      "dense_cache_read_tps": 43.65132053334314,
+      "selected_cache_read_tps": 43.999888959901526,
+      "prefill_direct_tps_at_half_peak": 673.8788834702995,
+      "prefill_absorbed_tps_at_half_peak": 612.9023571477916
+    },
+    {
+      "length": 32768,
+      "kv_allocated_gb": 3.120562176,
+      "ideal_selected_read_gb": 0.360185856,
+      "rated_dense_cache_read_tps": 46.22490860189192,
+      "rated_selected_cache_read_tps": 51.72491073687324,
+      "dense_cache_read_tps": 39.06004776859867,
+      "selected_cache_read_tps": 43.70754957265789,
+      "prefill_direct_tps_at_half_peak": 639.6273284670001,
+      "prefill_absorbed_tps_at_half_peak": 570.1001907776222
+    },
+    {
+      "length": 65536,
+      "kv_allocated_gb": 6.241124352,
+      "ideal_selected_read_gb": 0.536346624,
+      "rated_dense_cache_read_tps": 41.264634684255164,
+      "rated_selected_cache_read_tps": 51.335110409748474,
+      "dense_cache_read_tps": 34.86861630819561,
+      "selected_cache_read_tps": 43.37816829623746,
+      "prefill_direct_tps_at_half_peak": 619.8692120666349,
+      "prefill_absorbed_tps_at_half_peak": 553.4081666119063
+    },
+    {
+      "length": 131072,
+      "kv_allocated_gb": 12.482248704,
+      "ideal_selected_read_gb": 0.88866816,
+      "rated_dense_cache_read_tps": 33.973434144308015,
+      "rated_selected_cache_read_tps": 50.57287332571423,
+      "dense_cache_read_tps": 28.707551851940273,
+      "selected_cache_read_tps": 42.73407796022852,
+      "prefill_direct_tps_at_half_peak": 585.2020336049379,
+      "prefill_absorbed_tps_at_half_peak": 525.1854176663649
+    }
+  ],
+  "measured_bandwidth": {
+    "device": {
+      "device_name": "Apple M5 Ultra",
+      "max_recommended_working_set_size": 503316480000,
+      "memory_size": 549755813888,
+      "architecture": "applegpu_g17d",
+      "max_buffer_length": 386547056640,
+      "resource_limit": 499000
+    },
+    "macos": "27.2 26B118",
+    "mlx": "0.32.4",
+    "unit": "GB = 1e9 bytes",
+    "repeats": 5,
+    "evals_per_repeat": 4
+  },
+  "memory_kernels": [
+    {
+      "kernel": "qmv_mxfp8",
+      "size_gb": 64.0,
+      "note": "mxfp8 matrix times one vector, K 5120",
+      "gb_per_s": {
+        "median": 1014.0,
+        "best": 1016.7,
+        "worst": 1009.5,
+        "all": [
+          1009.5,
+          1015.6,
+          1016.7,
+          1014.0,
+          1012.1
+        ]
+      }
+    },
+    {
+      "kernel": "copy_u32",
+      "size_gb": 64.0,
+      "note": "read plus write",
+      "gb_per_s": {
+        "median": 975.1,
+        "best": 977.6,
+        "worst": 973.9,
+        "all": [
+          977.6,
+          973.9,
+          975.1,
+          976.9,
+          974.6
+        ]
+      }
+    },
+    {
+      "kernel": "qmv_mxfp4",
+      "size_gb": 64.0,
+      "note": "mxfp4 matrix times one vector, K 5120",
+      "gb_per_s": {
+        "median": 1007.5,
+        "best": 1009.1,
+        "worst": 1003.8,
+        "all": [
+          1007.1,
+          1009.1,
+          1008.3,
+          1007.5,
+          1003.8
+        ]
+      }
+    }
+  ],
+  "source_sha256": "966bf0bbe958244d96effa2f3ea90335117215720ea044b5e9b7092340c8c4e4"
+}

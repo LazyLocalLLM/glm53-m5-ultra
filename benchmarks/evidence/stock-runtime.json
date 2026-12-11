@@ -1,0 +1,29 @@
+{
+  "packages": {
+    "omlx": {
+      "version": "0.8.3",
+      "tree_sha256": "05a1c12f2084cded5b18e982787df8c6c72af5a9f8295191666bc5a76827bbf6",
+      "files": 631
+    },
+    "mlx": {
+      "version": "0.32.4",
+      "tree_sha256": "fdda5131943ccfdbfd716ce476c95b904d77bcea8eda629851944d1951da96f4",
+      "files": 37
+    },
+    "mlx_lm": {
+      "version": "0.32.3.dev8+g0d4d3d04f",
+      "tree_sha256": "235b67dfb9b73535f049f41e770b0b8b1d28326550bdfdf8401edb3deeac17d3",
+      "files": 202
+    },
+    "tokenizers": {
+      "version": "0.23.3",
+      "tree_sha256": "156a692e06f64dc52728d9e590be58300fa2656e719721a6977c7ded41f4ef43",
+      "files": 17
+    },
+    "transformers": {
+      "version": "5.20.2",
+      "tree_sha256": "b16a61cc21bc3365bb64042b5872e3bf81848c146006ba690df7c0e4d2560e2b",
+      "files": 2764
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "reference": "stock oMLX model-loading path, unmerged MLX checkpoint, scalar teacher-forced steps",
+  "candidate": "qualified verifier forward, all-row output instrumentation",
+  "direction": "stock || finalist",
+  "logarithm": "natural",
+  "vocabulary": 154880,
+  "probes": [
+    {
+      "index": 0,
+      "prompt_tokens": 30,
+      "positions": 64,
+      "token_record_sha256": "876294a65d5d223f7acacc8bd9c1401368f78bf8b33bd9b2059864dc5dde818b",
+      "stock_logits_npy_sha256": "f72c4d27323646ba1de7f80527c83256977a57d7f13e0d6be1df8c96e663d939"
+    },
+    {
+      "index": 1,
+      "prompt_tokens": 30,
+      "positions": 64,
+      "token_record_sha256": "1d9560dfa5e4244d0c0b40c41351613bda5db8ad4b7b9200c9e84faf3229a500",
+      "stock_logits_npy_sha256": "e4a1d1e1ba5d9f39295bfa2850492395a773a49616388783b3f271a4519bc1f2"
+    },
+    {
+      "index": 2,
+      "prompt_tokens": 32,
+      "positions": 64,
+      "token_record_sha256": "5bab974552a269f6cde40df907130ad924d34b39c775e743cc889b8bc0f794ab",
+      "stock_logits_npy_sha256": "16c4f679cf3801600cc7eb0f9230262db3aa32085d1ee9fec7161dea07b8f7c8"
+    },
+    {
+      "index": 3,
+      "prompt_tokens": 35,
+      "positions": 64,
+      "token_record_sha256": "257e8837d2bbfab832bad402c6b414df8122f9dbbe17b013bf953e7693e99bc1",
+      "stock_logits_npy_sha256": "bbc128c1669ea847c89a9bb1d0471dff1144cd685cf9888ce037d8d169d2af82"
+    },
+    {
+      "index": 4,
+      "prompt_tokens": 30,
+      "positions": 64,
+      "token_record_sha256": "d84525cbeca1e59dda66d3bdfcdbfc4dbf1ad50c0f1672d8f1389caa0ae04c05",
+      "stock_logits_npy_sha256": "e472ec4a55baf2c5850cfac814f4ae9e69a961a4e36f30c4a6873291497cf29a"
+    },
+    {
+      "index": 5,
+      "prompt_tokens": 31,
+      "positions": 64,
+      "token_record_sha256": "2265c135603f58ac89e261f91e0bf9fd895d7ec0a7e1fe179e4618d096861b02",
+      "stock_logits_npy_sha256": "b4992e834608574f07857d56890712ffd17ff1cce48485c472b5d86c34f097f8"
+    },
+    {
+      "index": 6,
+      "prompt_tokens": 33,
+      "positions": 64,
+      "token_record_sha256": "182ce1fb91de359c2d71edabe232d47a11b0e920cf56f9d779277e0e2c47af36",
+      "stock_logits_npy_sha256": "43295d385d731438d49423a7fb5d286a439b5fabf397218bf2d23f35399445e0"
+    },
+    {
+      "index": 7,
+      "prompt_tokens": 29,
+      "positions": 64,
+      "token_record_sha256": "f9a998af61e9b0d9a509b00cde3e2a01d01d6007222dab1349b734feadabe9ad",
+      "stock_logits_npy_sha256": "f8b18d3edc29155c3909a339a683d7bf66f349b1e745b352f286ab3627a44755"
+    }
+  ],
+  "by_width": {
+    "1": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    },
+    "2": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    },
+    "3": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    },
+    "4": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    },
+    "5": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    },
+    "6": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    },
+    "7": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    },
+    "8": {
+      "positions": 512,
+      "top1": 0.970703125,
+      "mean_kl": 0.012238611121995287,
+      "p99_kl": 0.19139434992556978
+    }
+  },
+  "serving_revision": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+  "probe_revision": "b34caeb22f5ff3a6826c74f13ad077bfcd056513",
+  "bridge_sha256": "eda99559ec00947da74a5a707228e2874c935d932a0a3466822cfd3cac8e0c69",
+  "driver_sha256": "62f9280d810d0ddaaf1daa34c0a0a6e68efc806ef9499795555d4503d0e29ae3"
+}

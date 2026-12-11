@@ -1,0 +1,506 @@
+[
+  {
+    "id": "stock",
+    "label": "oMLX 0.8.5 (Stock MLX)",
+    "short": "oMLX 0.8.5",
+    "color": "#64748b",
+    "marker": "square",
+    "order": 0,
+    "clean": true,
+    "throttled_share": 0.0,
+    "work": "results/opt-hillclimb/20261206-001559-stock-quality64",
+    "modes": {
+      "greedy": {
+        "passed": 52,
+        "total": 64,
+        "quality_pct": 81.25,
+        "quality_lo": 70.02563943589847,
+        "quality_hi": 88.9353568270512,
+        "decode_med": 25.600887796789706,
+        "decode_lo": 25.493485022406002,
+        "decode_hi": 25.699634926702412,
+        "wins": 1,
+        "losses": 1,
+        "mcnemar_p": 1.0
+      },
+      "sampled": {
+        "passed": 48,
+        "total": 64,
+        "quality_pct": 75.0,
+        "quality_lo": 63.18372354133031,
+        "quality_hi": 83.98507346902942,
+        "decode_med": 25.637354264898082,
+        "decode_lo": 25.54044775686802,
+        "decode_hi": 25.691529931280495,
+        "wins": 4,
+        "losses": 6,
+        "mcnemar_p": 0.75390625
+      },
+      "combined": {
+        "passed": 100,
+        "total": 128,
+        "quality_pct": 78.125,
+        "quality_lo": 70.20157030455346,
+        "quality_hi": 84.4094759050617,
+        "decode_med": 25.6120783046626,
+        "decode_lo": 25.538163649321117,
+        "decode_hi": 25.668405381342453,
+        "wins": 5,
+        "losses": 7,
+        "mcnemar_p": 0.7744140625
+      }
+    },
+    "prefill": {
+      "quick": {
+        "mean": 802.7330779788589,
+        "lo": 764.8965946098159,
+        "hi": 841.3962759503789,
+        "n": 6
+      },
+      "ctx32": {
+        "mean": 858.2343731752077,
+        "lo": 854.0260475822129,
+        "hi": 860.3537263388383,
+        "n": 3
+      },
+      "ctx256": {
+        "mean": 521.1059429640178,
+        "lo": 511.3514789452379,
+        "hi": 529.6276318568457,
+        "n": 3
+      }
+    }
+  },
+  {
+    "id": "drowzeys",
+    "label": "Drowzeys (Baseline Native)",
+    "short": "Drowzeys",
+    "color": "#94a3b8",
+    "marker": "diamond",
+    "order": 1,
+    "clean": true,
+    "throttled_share": 0.0,
+    "work": "results/opt-hillclimb/20261206-000757-drowzeys-quality64",
+    "modes": {
+      "greedy": {
+        "passed": 51,
+        "total": 64,
+        "quality_pct": 79.6875,
+        "quality_lo": 68.28636426898584,
+        "quality_hi": 87.72658218081634,
+        "decode_med": 42.6076542394011,
+        "decode_lo": 40.60133578356364,
+        "decode_hi": 45.10630871079569,
+        "wins": 2,
+        "losses": 3,
+        "mcnemar_p": 1.0
+      },
+      "sampled": {
+        "passed": 49,
+        "total": 64,
+        "quality_pct": 76.5625,
+        "quality_lo": 64.86674241743135,
+        "quality_hi": 85.25010440607585,
+        "decode_med": 40.07198413482075,
+        "decode_lo": 38.912159865733095,
+        "decode_hi": 42.23007027937626,
+        "wins": 2,
+        "losses": 3,
+        "mcnemar_p": 1.0
+      },
+      "combined": {
+        "passed": 100,
+        "total": 128,
+        "quality_pct": 78.125,
+        "quality_lo": 70.20157030455346,
+        "quality_hi": 84.4094759050617,
+        "decode_med": 41.40793704284535,
+        "decode_lo": 39.82224211218352,
+        "decode_hi": 43.21892026549142,
+        "wins": 4,
+        "losses": 6,
+        "mcnemar_p": 0.75390625
+      }
+    },
+    "prefill": {
+      "quick": {
+        "mean": 743.2753173046996,
+        "lo": 729.2809482166059,
+        "hi": 756.2970732441612,
+        "n": 6
+      },
+      "ctx32": {
+        "mean": 725.1225578259795,
+        "lo": 722.1249518342541,
+        "hi": 729.9621526922782,
+        "n": 3
+      },
+      "ctx256": {
+        "mean": 543.3790330667215,
+        "lo": 543.0175843645198,
+        "hi": 543.6178089775465,
+        "n": 3
+      }
+    }
+  },
+  {
+    "id": "champion",
+    "label": "Codex Champion (prefill-8192)",
+    "short": "Champion",
+    "color": "#f59e0b",
+    "marker": "triangle",
+    "order": 2,
+    "clean": true,
+    "throttled_share": 0.0,
+    "work": "results/2026-12-02-glm53-max-fans/*-confirm-*",
+    "modes": {
+      "greedy": {
+        "passed": 52,
+        "total": 64,
+        "quality_pct": 81.25,
+        "quality_lo": 70.02563943589847,
+        "quality_hi": 88.9353568270512,
+        "decode_med": 54.11331474454852,
+        "decode_lo": 50.57434003114495,
+        "decode_hi": 55.810065772836055,
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0
+      },
+      "sampled": {
+        "passed": 50,
+        "total": 64,
+        "quality_pct": 78.125,
+        "quality_lo": 66.56721604337417,
+        "quality_hi": 86.49768059328052,
+        "decode_med": 48.77977739162171,
+        "decode_lo": 47.30656867608245,
+        "decode_hi": 51.47677758188152,
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0
+      },
+      "combined": {
+        "passed": 102,
+        "total": 128,
+        "quality_pct": 79.6875,
+        "quality_lo": 71.90073141485271,
+        "quality_hi": 85.74426180640774,
+        "decode_med": 51.14654908778688,
+        "decode_lo": 49.3078585431974,
+        "decode_hi": 52.604790902824206,
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0
+      }
+    },
+    "prefill": {
+      "quick": {
+        "mean": 853.1264407723451,
+        "lo": 835.3023241557188,
+        "hi": 871.2433859904673,
+        "n": 6
+      },
+      "ctx32": {
+        "mean": 828.3624805596164,
+        "lo": 825.9102324163596,
+        "hi": 831.9751033822741,
+        "n": 3
+      },
+      "ctx256": {
+        "mean": 658.8586617176896,
+        "lo": 651.5621258138965,
+        "hi": 666.2019676289127,
+        "n": 3
+      }
+    }
+  },
+  {
+    "id": "opt-v6",
+    "label": "opt-v6 (FP16 MLA + Seg128 + SingleDict)",
+    "short": "opt-v6",
+    "color": "#38bdf8",
+    "marker": "circle",
+    "order": 3,
+    "clean": true,
+    "throttled_share": 0.0,
+    "work": "results/opt-hillclimb/20261205-235739-v6-quality64",
+    "modes": {
+      "greedy": {
+        "passed": 52,
+        "total": 64,
+        "quality_pct": 81.25,
+        "quality_lo": 70.02563943589847,
+        "quality_hi": 88.9353568270512,
+        "decode_med": 51.78814390147872,
+        "decode_lo": 48.7658406863941,
+        "decode_hi": 54.38867174831189,
+        "wins": 2,
+        "losses": 2,
+        "mcnemar_p": 1.0
+      },
+      "sampled": {
+        "passed": 49,
+        "total": 64,
+        "quality_pct": 76.5625,
+        "quality_lo": 64.86674241743135,
+        "quality_hi": 85.25010440607585,
+        "decode_med": 49.20918530394439,
+        "decode_lo": 46.98544521884435,
+        "decode_hi": 50.21365893235121,
+        "wins": 3,
+        "losses": 4,
+        "mcnemar_p": 1.0
+      },
+      "combined": {
+        "passed": 101,
+        "total": 128,
+        "quality_pct": 78.90625,
+        "quality_lo": 71.04932846593583,
+        "quality_hi": 85.07869124950196,
+        "decode_med": 50.02856935417205,
+        "decode_lo": 48.497495043619516,
+        "decode_hi": 51.64438509453723,
+        "wins": 5,
+        "losses": 6,
+        "mcnemar_p": 1.0
+      }
+    },
+    "prefill": {
+      "quick": {
+        "mean": 997.495252001583,
+        "lo": 981.6426760096451,
+        "hi": 1014.7756613908892,
+        "n": 6
+      },
+      "ctx32": {
+        "mean": 976.1234092541832,
+        "lo": 975.165445180247,
+        "hi": 976.6783239305022,
+        "n": 3
+      },
+      "ctx256": {
+        "mean": 739.7697815240118,
+        "lo": 721.1451580114996,
+        "hi": 765.3722036633084,
+        "n": 3
+      }
+    }
+  },
+  {
+    "id": "opt-v7",
+    "label": "opt-v7 (v6 + DisableCopy + ExactNorm)",
+    "short": "opt-v7",
+    "color": "#818cf8",
+    "marker": "circle",
+    "order": 4,
+    "clean": true,
+    "throttled_share": 0.0,
+    "work": "results/opt-hillclimb/20261205-180233-v7-exactnorm-q64",
+    "modes": {
+      "greedy": {
+        "passed": 52,
+        "total": 64,
+        "quality_pct": 81.25,
+        "quality_lo": 70.02563943589847,
+        "quality_hi": 88.9353568270512,
+        "decode_med": 58.386668169123524,
+        "decode_lo": 54.89929168719391,
+        "decode_hi": 61.61589792914504,
+        "wins": 2,
+        "losses": 2,
+        "mcnemar_p": 1.0
+      },
+      "sampled": {
+        "passed": 49,
+        "total": 64,
+        "quality_pct": 76.5625,
+        "quality_lo": 64.86674241743135,
+        "quality_hi": 85.25010440607585,
+        "decode_med": 53.556138765355925,
+        "decode_lo": 51.54563342371352,
+        "decode_hi": 55.552602931325275,
+        "wins": 3,
+        "losses": 4,
+        "mcnemar_p": 1.0
+      },
+      "combined": {
+        "passed": 101,
+        "total": 128,
+        "quality_pct": 78.90625,
+        "quality_lo": 71.04932846593583,
+        "quality_hi": 85.07869124950196,
+        "decode_med": 55.17582973626568,
+        "decode_lo": 53.33351753066862,
+        "decode_hi": 57.103748229607774,
+        "wins": 5,
+        "losses": 6,
+        "mcnemar_p": 1.0
+      }
+    },
+    "prefill": {
+      "quick": {
+        "mean": 979.634310264742,
+        "lo": 964.7543474816256,
+        "hi": 995.352385654534,
+        "n": 6
+      },
+      "ctx32": {
+        "mean": 958.9301626904327,
+        "lo": 957.293113502437,
+        "hi": 960.2635766349725,
+        "n": 3
+      },
+      "ctx256": {
+        "mean": 739.7697815240118,
+        "lo": 721.1451580114996,
+        "hi": 765.3722036633084,
+        "n": 3
+      }
+    }
+  },
+  {
+    "id": "opt-v8b",
+    "label": "opt-v8b (HT2 NAX + Enc5 + ShortRouter3)",
+    "short": "opt-v8b",
+    "color": "#10b981",
+    "marker": "circle",
+    "order": 5,
+    "clean": true,
+    "throttled_share": 0.0,
+    "work": "results/opt-hillclimb/20261205-210607-v8b-quality64",
+    "modes": {
+      "greedy": {
+        "passed": 52,
+        "total": 64,
+        "quality_pct": 81.25,
+        "quality_lo": 70.02563943589847,
+        "quality_hi": 88.9353568270512,
+        "decode_med": 59.039448700014304,
+        "decode_lo": 55.7482666871806,
+        "decode_hi": 62.57327659040381,
+        "wins": 2,
+        "losses": 2,
+        "mcnemar_p": 1.0
+      },
+      "sampled": {
+        "passed": 49,
+        "total": 64,
+        "quality_pct": 76.5625,
+        "quality_lo": 64.86674241743135,
+        "quality_hi": 85.25010440607585,
+        "decode_med": 54.63518740461257,
+        "decode_lo": 53.08871991032124,
+        "decode_hi": 55.78843756163297,
+        "wins": 3,
+        "losses": 4,
+        "mcnemar_p": 1.0
+      },
+      "combined": {
+        "passed": 101,
+        "total": 128,
+        "quality_pct": 78.90625,
+        "quality_lo": 71.04932846593583,
+        "quality_hi": 85.07869124950196,
+        "decode_med": 55.77454108665998,
+        "decode_lo": 54.40355416923418,
+        "decode_hi": 58.63133997792894,
+        "wins": 5,
+        "losses": 6,
+        "mcnemar_p": 1.0
+      }
+    },
+    "prefill": {
+      "quick": {
+        "mean": 990.7530860914741,
+        "lo": 976.1491231184714,
+        "hi": 1006.1162946994533,
+        "n": 6
+      },
+      "ctx32": {
+        "mean": 970.440830386107,
+        "lo": 969.4831643176377,
+        "hi": 972.0227719205096,
+        "n": 3
+      },
+      "ctx256": {
+        "mean": 795.1089511516244,
+        "lo": 784.2459852910471,
+        "hi": 808.1509395197446,
+        "n": 3
+      }
+    }
+  },
+  {
+    "id": "opt-v9",
+    "label": "opt-v9 (HT2-Filter + 4-Step GPU MTP)",
+    "short": "opt-v9",
+    "color": "#f43f5e",
+    "marker": "star",
+    "order": 6,
+    "clean": true,
+    "throttled_share": 0.0,
+    "work": "results/opt-hillclimb/20261205-234956-v9-quality64",
+    "modes": {
+      "greedy": {
+        "passed": 52,
+        "total": 64,
+        "quality_pct": 81.25,
+        "quality_lo": 70.02563943589847,
+        "quality_hi": 88.9353568270512,
+        "decode_med": 58.169013114572714,
+        "decode_lo": 55.64320541485719,
+        "decode_hi": 62.305467520820365,
+        "wins": 2,
+        "losses": 2,
+        "mcnemar_p": 1.0
+      },
+      "sampled": {
+        "passed": 49,
+        "total": 64,
+        "quality_pct": 76.5625,
+        "quality_lo": 64.86674241743135,
+        "quality_hi": 85.25010440607585,
+        "decode_med": 54.195835469233714,
+        "decode_lo": 52.88711870468782,
+        "decode_hi": 55.53300598497975,
+        "wins": 3,
+        "losses": 4,
+        "mcnemar_p": 1.0
+      },
+      "combined": {
+        "passed": 101,
+        "total": 128,
+        "quality_pct": 78.90625,
+        "quality_lo": 71.04932846593583,
+        "quality_hi": 85.07869124950196,
+        "decode_med": 55.48203781550472,
+        "decode_lo": 54.073486370817804,
+        "decode_hi": 57.3005469988079,
+        "wins": 5,
+        "losses": 6,
+        "mcnemar_p": 1.0
+      }
+    },
+    "prefill": {
+      "quick": {
+        "mean": 979.4066234460246,
+        "lo": 965.8829898107928,
+        "hi": 993.7501741587017,
+        "n": 6
+      },
+      "ctx32": {
+        "mean": 961.5219300541803,
+        "lo": 959.5030683197779,
+        "hi": 963.9379465678794,
+        "n": 3
+      },
+      "ctx256": {
+        "mean": 809.9857425783657,
+        "lo": 808.1256734777471,
+        "hi": 811.1884972791844,
+        "n": 3
+      }
+    }
+  }
+]

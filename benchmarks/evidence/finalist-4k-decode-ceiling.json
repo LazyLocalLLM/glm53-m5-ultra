@@ -1,0 +1,187 @@
+{
+  "workload": "Six 4,096-token uncached coding prompts per launch; one stream; 512 output tokens; low reasoning effort.",
+  "sampling": {
+    "temperature": 0,
+    "non_greedy": "unmeasured"
+  },
+  "rate_numerator": "511 output-token intervals after the first token per request",
+  "target_only": "Keep actual verifier calls, GPU duration and accepted tokens fixed. Charge only verifier GPU time; omit draft GPU time and other work.",
+  "timing_precision": "GPU milliseconds per call rounded to 0.01 ms in the native log.",
+  "binary_sha256": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+  "launches": [
+    {
+      "launch": "03-finalist",
+      "engine_log_sha256": "032d69ea2a979358142f053c5a8ff48c5e54783f7f393c34acf9a4b31b916c64",
+      "client_median_output_tps": 45.62775083980634,
+      "target_only_median_output_tps": 48.96094893161171,
+      "ratio_of_medians_pct": 93.19212931011374,
+      "requests": [
+        {
+          "prompt_id": 74960,
+          "token_sha256": "688bbd5dcfb744b3a8a7cf12faa736b4793148e57918dcbe8157291919aada89",
+          "generated_tokens": 512,
+          "verified_rounds": 191,
+          "accepted": 320,
+          "proposed": 434,
+          "mean_target_gpu_ms": 57.69,
+          "draft_calls": 192,
+          "mean_draft_gpu_ms": 2.35,
+          "client_output_tps": 43.3978877262046,
+          "target_only_output_tps": 46.37532796250768
+        },
+        {
+          "prompt_id": 74961,
+          "token_sha256": "7a864acf59b1fc69a82f34fff9e7b556b6a3aad8b3c0b7f5086f45c58c888b8f",
+          "generated_tokens": 512,
+          "verified_rounds": 133,
+          "accepted": 379,
+          "proposed": 472,
+          "mean_target_gpu_ms": 73.16,
+          "draft_calls": 134,
+          "mean_draft_gpu_ms": 3.88,
+          "client_output_tps": 48.697814331477986,
+          "target_only_output_tps": 52.51647434606199
+        },
+        {
+          "prompt_id": 74962,
+          "token_sha256": "7ecfad6c6290d804678be7fb15f425d5f87af7ef67a1a77756ee066f2e6a0e96",
+          "generated_tokens": 512,
+          "verified_rounds": 175,
+          "accepted": 336,
+          "proposed": 432,
+          "mean_target_gpu_ms": 59.75,
+          "draft_calls": 176,
+          "mean_draft_gpu_ms": 2.69,
+          "client_output_tps": 45.581505614225875,
+          "target_only_output_tps": 48.87029288702929
+        },
+        {
+          "prompt_id": 74963,
+          "token_sha256": "460cd4c4837eb86294234a8feb9abd37ed5a673d8c402f097bfd7ab8b33aa41d",
+          "generated_tokens": 512,
+          "verified_rounds": 160,
+          "accepted": 351,
+          "proposed": 460,
+          "mean_target_gpu_ms": 65.11,
+          "draft_calls": 161,
+          "mean_draft_gpu_ms": 3.12,
+          "client_output_tps": 45.67399606538681,
+          "target_only_output_tps": 49.051604976194135
+        },
+        {
+          "prompt_id": 74964,
+          "token_sha256": "3dda678f374820b8a27ae19795a8a74e4a936fe71b92526ccbad72377c383fbe",
+          "generated_tokens": 512,
+          "verified_rounds": 121,
+          "accepted": 390,
+          "proposed": 477,
+          "mean_target_gpu_ms": 81.53,
+          "draft_calls": 122,
+          "mean_draft_gpu_ms": 3.32,
+          "client_output_tps": 47.5585149542862,
+          "target_only_output_tps": 51.798607823718484
+        },
+        {
+          "prompt_id": 74965,
+          "token_sha256": "8e678a84ac531dd013ce49d3c1aba7a7e85188e84a31bf51f10f0701f2d8c9a6",
+          "generated_tokens": 512,
+          "verified_rounds": 160,
+          "accepted": 351,
+          "proposed": 479,
+          "mean_target_gpu_ms": 66.08,
+          "draft_calls": 161,
+          "mean_draft_gpu_ms": 3.44,
+          "client_output_tps": 44.82876639304191,
+          "target_only_output_tps": 48.33156779661017
+        }
+      ]
+    },
+    {
+      "launch": "06-finalist",
+      "engine_log_sha256": "d1306af36b51bc1d2676d59ee1156fb82bb03dc05a62180bb8ae80ccc22c23ad",
+      "client_median_output_tps": 45.89995496469873,
+      "target_only_median_output_tps": 49.39830009849252,
+      "ratio_of_medians_pct": 92.91808599320495,
+      "requests": [
+        {
+          "prompt_id": 74960,
+          "token_sha256": "688bbd5dcfb744b3a8a7cf12faa736b4793148e57918dcbe8157291919aada89",
+          "generated_tokens": 512,
+          "verified_rounds": 193,
+          "accepted": 318,
+          "proposed": 421,
+          "mean_target_gpu_ms": 56.73,
+          "draft_calls": 194,
+          "mean_draft_gpu_ms": 2.29,
+          "client_output_tps": 43.7155398596344,
+          "target_only_output_tps": 46.671397739862215
+        },
+        {
+          "prompt_id": 74961,
+          "token_sha256": "7a864acf59b1fc69a82f34fff9e7b556b6a3aad8b3c0b7f5086f45c58c888b8f",
+          "generated_tokens": 512,
+          "verified_rounds": 128,
+          "accepted": 383,
+          "proposed": 472,
+          "mean_target_gpu_ms": 74.82,
+          "draft_calls": 129,
+          "mean_draft_gpu_ms": 4.02,
+          "client_output_tps": 49.49601102303215,
+          "target_only_output_tps": 53.35722400427694
+        },
+        {
+          "prompt_id": 74962,
+          "token_sha256": "7ecfad6c6290d804678be7fb15f425d5f87af7ef67a1a77756ee066f2e6a0e96",
+          "generated_tokens": 512,
+          "verified_rounds": 175,
+          "accepted": 336,
+          "proposed": 430,
+          "mean_target_gpu_ms": 59.69,
+          "draft_calls": 176,
+          "mean_draft_gpu_ms": 2.71,
+          "client_output_tps": 45.520449282307005,
+          "target_only_output_tps": 48.91941698777015
+        },
+        {
+          "prompt_id": 74963,
+          "token_sha256": "460cd4c4837eb86294234a8feb9abd37ed5a673d8c402f097bfd7ab8b33aa41d",
+          "generated_tokens": 512,
+          "verified_rounds": 157,
+          "accepted": 354,
+          "proposed": 463,
+          "mean_target_gpu_ms": 66.04,
+          "draft_calls": 158,
+          "mean_draft_gpu_ms": 3.21,
+          "client_output_tps": 45.889693905596424,
+          "target_only_output_tps": 49.28493443464104
+        },
+        {
+          "prompt_id": 74964,
+          "token_sha256": "3dda678f374820b8a27ae19795a8a74e4a936fe71b92526ccbad72377c383fbe",
+          "generated_tokens": 512,
+          "verified_rounds": 121,
+          "accepted": 390,
+          "proposed": 472,
+          "mean_target_gpu_ms": 81.23,
+          "draft_calls": 122,
+          "mean_draft_gpu_ms": 3.31,
+          "client_output_tps": 47.74949158943564,
+          "target_only_output_tps": 51.98991131192624
+        },
+        {
+          "prompt_id": 74965,
+          "token_sha256": "8e678a84ac531dd013ce49d3c1aba7a7e85188e84a31bf51f10f0701f2d8c9a6",
+          "generated_tokens": 512,
+          "verified_rounds": 152,
+          "accepted": 359,
+          "proposed": 478,
+          "mean_target_gpu_ms": 67.9,
+          "draft_calls": 153,
+          "mean_draft_gpu_ms": 3.61,
+          "client_output_tps": 45.910216023801034,
+          "target_only_output_tps": 49.511665762344
+        }
+      ]
+    }
+  ]
+}

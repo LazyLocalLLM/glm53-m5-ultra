@@ -1,0 +1,13 @@
+{
+  "repo": "inferencerlabs/GLM-5.3-MTP-MLX",
+  "revision": "f1187efee8cf60319a7d782c3488cfd96017c5ce",
+  "sha256": {
+    ".gitattributes": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+    "LICENSE": "96e1622099fc9d6b70c9760f007d99e66d7497eec636b63c60fe208401e9170c",
+    "README.md": "fbdebc38cb18d45490c831ec797e49f4257d31f4a93c93762e75e5aa51d9d568",
+    "chat_template.jinja": "69bb3ab52067898e2466b855407636de559568947f367945842aabcb7fcc1705",
+    "config.json": "01297fbf27f433de5f3e61f2ce7d124f05808473da3360583062fd43cfbc491a",
+    "model-00001-of-00002.safetensors": "7463b9ff87681ac2b1442441c1fe31085503b67c7286a2cb774531c6907f84a2",
+    "model-00002-of-00002.safetensors": "3053ede706db67d600d208e1e5ba55235acded3e9d9513140c1fea39318465ec"
+  }
+}

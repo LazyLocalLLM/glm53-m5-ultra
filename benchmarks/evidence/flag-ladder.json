@@ -1,0 +1,178 @@
+{
+  "baseline": {
+    "run": "2026-11-26T183701+0800-tensorfold-original-attention-expert-tables-low-flag-baseline",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.45392959893579,
+    "calibration_tps": 41.03946884355684,
+    "control": "baseline",
+    "gain_tps": 0.0
+  },
+  "draft_only": {
+    "run": "2026-11-26T184237+0800-tensorfold-original-attention-expert-tables-low-flag-draft_only",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 42.16533162595927,
+    "calibration_tps": 42.589451425151594,
+    "control": "baseline",
+    "gain_tps": 1.5499825815947545
+  },
+  "sparse_parts": {
+    "run": "2026-11-26T185109+0800-tensorfold-original-attention-expert-tables-low-flag-sparse_parts",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 0,
+    "screen_matches": 20,
+    "primary_tps": 42.51895589430243,
+    "calibration_tps": 42.4553887125248,
+    "control": "baseline",
+    "gain_tps": 1.4159198689679613
+  },
+  "m5u_attention": {
+    "run": "2026-11-26T191532+0800-tensorfold-original-attention-expert-tables-low-flag-m5u_attention",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.001311656347795,
+    "calibration_tps": 40.91074756219269,
+    "control": "baseline",
+    "gain_tps": -0.1287212813641503
+  },
+  "head_geometry": {
+    "run": "2026-11-26T192014+0800-tensorfold-original-attention-expert-tables-low-flag-head_geometry",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.545287408140965,
+    "calibration_tps": 41.317815833084246,
+    "control": "m5u_attention",
+    "gain_tps": 0.40706827089155695
+  },
+  "head_bank": {
+    "run": "2026-11-26T192453+0800-tensorfold-original-attention-expert-tables-low-flag-head_bank",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.09139036154419,
+    "calibration_tps": 40.965512091606115,
+    "control": "m5u_attention",
+    "gain_tps": 0.05476452941342558
+  },
+  "value_simds": {
+    "run": "2026-11-26T192937+0800-tensorfold-original-attention-expert-tables-low-flag-value_simds",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.20581442352395,
+    "calibration_tps": 40.919826448686,
+    "control": "m5u_attention",
+    "gain_tps": 0.00907888649331312
+  },
+  "value_four_only": {
+    "run": "2026-11-26T193419+0800-tensorfold-original-attention-expert-tables-low-flag-value_four_only",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.158824686419734,
+    "calibration_tps": 41.40460797635059,
+    "control": "value_simds",
+    "gain_tps": 0.4847815276645875
+  },
+  "short_router": {
+    "run": "2026-11-26T193859+0800-tensorfold-original-attention-expert-tables-low-flag-short_router",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.16722235238204,
+    "calibration_tps": 41.55798570598445,
+    "control": "m5u_attention",
+    "gain_tps": 0.6472381437917605
+  },
+  "index_overlap": {
+    "run": "2026-11-26T194338+0800-tensorfold-original-attention-expert-tables-low-flag-index_overlap",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.888354135418844,
+    "calibration_tps": 41.60658141978554,
+    "control": "m5u_attention",
+    "gain_tps": 0.6958338575928522
+  },
+  "norm_tile": {
+    "run": "2026-11-26T194816+0800-tensorfold-original-attention-expert-tables-low-flag-norm_tile",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.23419722844045,
+    "calibration_tps": 41.885014301542604,
+    "control": "baseline",
+    "gain_tps": 0.8455454579857644
+  },
+  "index_scan": {
+    "run": "2026-11-26T195255+0800-tensorfold-original-attention-expert-tables-low-flag-index_scan",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.17365448344735,
+    "calibration_tps": 41.944909237885334,
+    "control": "baseline",
+    "gain_tps": 0.9054403943284939
+  },
+  "output_plan": {
+    "run": "2026-11-26T195733+0800-tensorfold-original-attention-expert-tables-low-flag-output_plan",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.493459363172434,
+    "calibration_tps": 41.89820873005557,
+    "control": "baseline",
+    "gain_tps": 0.8587398864987321
+  },
+  "dense_table": {
+    "run": "2026-11-26T200211+0800-tensorfold-original-attention-expert-tables-low-flag-dense_table",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.58149824295083,
+    "calibration_tps": 41.826907938359085,
+    "control": "m5u_attention",
+    "gain_tps": 0.9161603761663955
+  },
+  "wide_members": {
+    "run": "2026-11-26T200649+0800-tensorfold-original-attention-expert-tables-low-flag-wide_members",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 40.946093552902504,
+    "calibration_tps": 41.57466822107923,
+    "control": "baseline",
+    "gain_tps": 0.5351993775223889
+  },
+  "wide_stages": {
+    "run": "2026-11-26T201129+0800-tensorfold-original-attention-expert-tables-low-flag-wide_stages",
+    "engine": "90249e31aae34ddd345f396fdf7a3b1248bf887c",
+    "binary": "14ab02830e7143ddb57cbf8d022ee1077d91f42e2471bfebbe44bc8738dfff99",
+    "primary_matches": 6,
+    "screen_matches": 24,
+    "primary_tps": 41.16616744252303,
+    "calibration_tps": 41.893915710138465,
+    "control": "dense_table",
+    "gain_tps": 0.06700777177938022
+  }
+}

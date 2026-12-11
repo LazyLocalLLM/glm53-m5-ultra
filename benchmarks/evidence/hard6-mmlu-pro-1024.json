@@ -1,0 +1,420 @@
+{
+  "benchmark": "Hard-6 MMLU-Pro (stratified first 1,024 of 6,262 Hard-6 STEM/Law questions)",
+  "dataset": {
+    "repository": "TIGER-Lab/MMLU-Pro",
+    "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+    "split": "test (official 5-shot validation demonstrations)",
+    "hard_subjects": [
+      "chemistry",
+      "computer science",
+      "engineering",
+      "law",
+      "math",
+      "physics"
+    ],
+    "selection_seed": "GLM-5.3 full paired MMLU-Pro 2026-12-04 v1",
+    "n_pairs": 1024,
+    "input_tokens_total": 1494027,
+    "prompt_manifest_sha256": "2f76b4d245edb99d6063dbf01eedd5225753435ce9581b355bdfd8c842a915b9",
+    "tokenization_sha256": "565b743118d92e30b41e6a2371e7fda5931bffaca8dad959b5ae518f6275535f",
+    "all_1024_prompts_verified_identical_across_3_runs": true
+  },
+  "sampling": {
+    "reasoning_effort": "max",
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "output_cap": 131072,
+    "context_window": 135168,
+    "seed_rule": "low 31 bits of the first four SHA-256 bytes, read big-endian"
+  },
+  "engines": {
+    "official_api": {
+      "label": "Official Z.ai glm-5.3 API (hosted precision unspecified)",
+      "model_returned": "glm-5.3",
+      "n": 1024,
+      "correct": 903,
+      "accuracy_pct": 88.18359375,
+      "wilson_95_ci": [
+        86.0623034920459,
+        90.01946897286682
+      ],
+      "input_tokens": 1494027,
+      "cached_input_tokens": 1069568,
+      "output_tokens": 4540529,
+      "reasoning_tokens": 4279471,
+      "length_cutoffs": 1,
+      "unparsed": 1,
+      "api_summary_metadata": {
+        "stage": "full",
+        "reference": "Z.ai official glm-5.3 API reference",
+        "dataset_revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+        "request_params": {
+          "model": "glm-5.3",
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "max",
+          "temperature": 1.0,
+          "top_p": 0.95,
+          "max_tokens": 131072
+        },
+        "max_tokens": 131072,
+        "seed_sent": false,
+        "n": 1024,
+        "correct": 903,
+        "length_cutoffs": 1,
+        "unparsed": 1,
+        "separate_reasoning_present": 1024,
+        "input_tokens": 1494027,
+        "output_tokens": 4540529,
+        "reasoning_tokens": 4279471,
+        "cached_input_tokens": 1069568,
+        "mean_input_tokens": 1459.0107421875,
+        "mean_output_tokens": 4434.1103515625,
+        "cost_usd_estimate": 20.850657880000004,
+        "pricing_usd_per_million": {
+          "input": 1.4,
+          "cached_input": 0.26,
+          "output": 4.4
+        },
+        "cost_assumption": "Unreported cache hits are priced as uncached input.",
+        "wall_s": 45624.088,
+        "accuracy": 0.8818359375,
+        "wilson_95_ci": [
+          0.860623034920459,
+          0.9001946897286682
+        ],
+        "per_subject": {
+          "chemistry": {
+            "n": 185,
+            "correct": 171,
+            "accuracy": 0.9243243243243243
+          },
+          "computer science": {
+            "n": 67,
+            "correct": 57,
+            "accuracy": 0.8507462686567164
+          },
+          "engineering": {
+            "n": 159,
+            "correct": 141,
+            "accuracy": 0.8867924528301887
+          },
+          "law": {
+            "n": 180,
+            "correct": 127,
+            "accuracy": 0.7055555555555556
+          },
+          "math": {
+            "n": 221,
+            "correct": 211,
+            "accuracy": 0.9547511312217195
+          },
+          "physics": {
+            "n": 212,
+            "correct": 196,
+            "accuracy": 0.9245283018867925
+          }
+        },
+        "finish_reasons": {
+          "stop": 1023,
+          "length": 1
+        },
+        "workers": 30,
+        "completed_utc": "2026-12-09T06:14:39.849703+00:00",
+        "request_wall_s_sum": 536419.78,
+        "final_session_wall_s": 21073.022
+      }
+    },
+    "omlx_0_8_5": {
+      "label": "Stock oMLX 0.8.5 (mlx-community/GLM-5.3-4bit)",
+      "checkpoint": {
+        "repository": "mlx-community/GLM-5.3-4bit",
+        "revision": "81ad9b73c6188f808737dbb52458f082d249dcbe",
+        "shared_target_shards": 91
+      },
+      "n": 1024,
+      "correct": 903,
+      "accuracy_pct": 88.18359375,
+      "wilson_95_ci": [
+        86.0623034920459,
+        90.01946897286682
+      ],
+      "input_tokens": 1494027,
+      "output_tokens": 3988548,
+      "request_hours": 46.51679706793637,
+      "correct_per_request_hour": 19.412342571247883,
+      "median_decode_tps": 25.16545446642951,
+      "median_engine_prompt_tps": 909.4308175622432,
+      "length_cutoffs": 2,
+      "unparsed": 0,
+      "clean_matched_speeds_n814": {
+        "n": 814,
+        "correct": 722,
+        "accuracy_pct": 88.6977886977887,
+        "wilson_95_ci": [
+          86.33846341958147,
+          90.69358150859365
+        ],
+        "input_tokens": 1189460,
+        "output_tokens": 3218024,
+        "request_hours": 37.52695514102908,
+        "correct_per_request_hour": 19.239503905570555,
+        "output_tokens_per_wall_s": 23.82009284249761,
+        "length_cutoffs": 1,
+        "unparsed": 0,
+        "median_engine_prompt_tps": 909.4308175622432,
+        "engine_prompt_tps_measured": 814,
+        "median_decode_tps": 25.13645531559407,
+        "decode_tps_measured": 814,
+        "median_input_tps_through_ttft": 862.9960598197833,
+        "input_tps_through_ttft_measured": 814,
+        "median_ttft_s": 1.7377677705080714,
+        "ttft_s_measured": 814,
+        "median_time_to_answer_s": 18.883896104001906,
+        "time_to_answer_s_measured": 814,
+        "median_wall_s": 28.366789895982947,
+        "wall_s_measured": 814,
+        "median_output_tokens": 666.5,
+        "output_tokens_measured": 814
+      }
+    },
+    "opt_v8b": {
+      "label": "opt-v8b (tensorfold-native on mlx-community/GLM-5.3-4bit, GLM_AX_K8=idx)",
+      "binary_sha256": "fd8b985e5e38ee18675bec5e3b33ed7ccb163a0f0002d5188f7bdb37c7011775",
+      "n": 1024,
+      "correct": 893,
+      "accuracy_pct": 87.20703125,
+      "wilson_95_ci": [
+        85.02128777491656,
+        89.11465930726182
+      ],
+      "input_tokens": 1494027,
+      "output_tokens": 3544524,
+      "request_hours": 23.76415144917918,
+      "correct_per_request_hour": 37.57760936298209,
+      "median_decode_tps": 46.0370382953976,
+      "median_engine_prompt_tps": 746.1978282228433,
+      "length_cutoffs": 0,
+      "unparsed": 0,
+      "clean_matched_speeds_n814": {
+        "n": 814,
+        "correct": 708,
+        "accuracy_pct": 86.97788697788698,
+        "wilson_95_ci": [
+          84.49114114890065,
+          89.11725733802224
+        ],
+        "input_tokens": 1189460,
+        "output_tokens": 2882046,
+        "request_hours": 19.343392876655845,
+        "correct_per_request_hour": 36.601645043069695,
+        "output_tokens_per_wall_s": 41.38717227314769,
+        "length_cutoffs": 0,
+        "unparsed": 0,
+        "median_engine_prompt_tps": 752.5298113540914,
+        "engine_prompt_tps_measured": 814,
+        "median_decode_tps": 45.98330314931269,
+        "decode_tps_measured": 814,
+        "median_input_tps_through_ttft": 752.2866894933286,
+        "input_tps_through_ttft_measured": 814,
+        "median_ttft_s": 1.9806885000143666,
+        "ttft_s_measured": 814,
+        "median_time_to_answer_s": 11.053237208514474,
+        "time_to_answer_s_measured": 814,
+        "median_wall_s": 16.112089292000746,
+        "wall_s_measured": 814,
+        "median_output_tokens": 644.0,
+        "output_tokens_measured": 814
+      }
+    }
+  },
+  "pairwise": {
+    "omlx_vs_api": {
+      "n": 1024,
+      "a_correct": 903,
+      "b_correct": 903,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        -1.27,
+        1.27
+      ],
+      "w": 22,
+      "l": 22,
+      "mcnemar_p": 1.0,
+      "pass_agree_pct": 95.7,
+      "ans_agree_pct": 94.53
+    },
+    "v8b_vs_api": {
+      "n": 1024,
+      "a_correct": 893,
+      "b_correct": 903,
+      "delta_pp": -0.977,
+      "ci95_pp": [
+        -2.245,
+        0.292
+      ],
+      "w": 17,
+      "l": 27,
+      "mcnemar_p": 0.174171,
+      "pass_agree_pct": 95.7,
+      "ans_agree_pct": 94.34
+    },
+    "v8b_vs_omlx": {
+      "n": 1024,
+      "a_correct": 893,
+      "b_correct": 903,
+      "delta_pp": -0.977,
+      "ci95_pp": [
+        -2.301,
+        0.348
+      ],
+      "w": 19,
+      "l": 29,
+      "mcnemar_p": 0.193413,
+      "pass_agree_pct": 95.31,
+      "ans_agree_pct": 93.65
+    }
+  },
+  "v8b_vs_omlx_conservative_clopper_pearson_lb95_pp": -2.921365349040281,
+  "three_way_unanimous": {
+    "total": 956,
+    "all_correct": 863,
+    "all_wrong": 93,
+    "pct": 93.36
+  },
+  "context_length_split": {
+    "le_2k_dense_n420": {
+      "omlx_vs_api": {
+        "a": 403,
+        "b": 403,
+        "delta_pp": 0.0,
+        "w": 2,
+        "l": 2,
+        "p": 1.0,
+        "ans_agree_pct": 99.05
+      },
+      "v8b_vs_api": {
+        "a": 401,
+        "b": 403,
+        "delta_pp": -0.48,
+        "w": 0,
+        "l": 2,
+        "p": 0.5,
+        "ans_agree_pct": 99.52
+      }
+    },
+    "gt_2k_sparse_n604": {
+      "omlx_vs_api": {
+        "a": 500,
+        "b": 500,
+        "delta_pp": 0.0,
+        "w": 20,
+        "l": 20,
+        "p": 1.0,
+        "pass_agree_pct": 93.38
+      },
+      "v8b_vs_api": {
+        "a": 492,
+        "b": 500,
+        "delta_pp": -1.32,
+        "w": 17,
+        "l": 25,
+        "p": 0.28,
+        "pass_agree_pct": 93.05
+      }
+    }
+  },
+  "by_subject": {
+    "chemistry": {
+      "n": 185,
+      "api": 171,
+      "omlx": 171,
+      "v8b": 169,
+      "omlx_vs_api_wl": [
+        2,
+        2
+      ],
+      "v8b_vs_api_wl": [
+        1,
+        3
+      ]
+    },
+    "computer science": {
+      "n": 67,
+      "api": 57,
+      "omlx": 59,
+      "v8b": 58,
+      "omlx_vs_api_wl": [
+        2,
+        0
+      ],
+      "v8b_vs_api_wl": [
+        2,
+        1
+      ]
+    },
+    "engineering": {
+      "n": 159,
+      "api": 141,
+      "omlx": 136,
+      "v8b": 136,
+      "omlx_vs_api_wl": [
+        2,
+        7
+      ],
+      "v8b_vs_api_wl": [
+        3,
+        8
+      ]
+    },
+    "law": {
+      "n": 180,
+      "api": 127,
+      "omlx": 134,
+      "v8b": 126,
+      "omlx_vs_api_wl": [
+        14,
+        7
+      ],
+      "v8b_vs_api_wl": [
+        8,
+        9
+      ]
+    },
+    "math": {
+      "n": 221,
+      "api": 211,
+      "omlx": 208,
+      "v8b": 210,
+      "omlx_vs_api_wl": [
+        1,
+        4
+      ],
+      "v8b_vs_api_wl": [
+        2,
+        3
+      ]
+    },
+    "physics": {
+      "n": 212,
+      "api": 196,
+      "omlx": 195,
+      "v8b": 194,
+      "omlx_vs_api_wl": [
+        1,
+        2
+      ],
+      "v8b_vs_api_wl": [
+        1,
+        3
+      ]
+    }
+  },
+  "thermal_protocol": {
+    "max_fans_held": true,
+    "matched_pairs_total": 1024,
+    "matched_pairs_strictly_clean_both_arms": 814,
+    "system_health": "0 kernel panics, 0 GPU resets, 0 ECC/IOGPU faults across entire multi-day run"
+  }
+}
