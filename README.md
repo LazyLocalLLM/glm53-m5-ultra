@@ -66,7 +66,7 @@ All three local engines (`oMLX 0.8.5`, `Drowzeys`, and **Current champion** / `o
 
 ![Decode speed by context length](media/chart_decode.png)
 
-| Context (`cold code`, `n`) | oMLX 0.8.5<br>(greedy) | oMLX 0.8.5<br>(non-greedy) | Drowzeys<br>(greedy) | Drowzeys<br>(non-greedy) | Current champion<br>(greedy) | Current champion<br>(non-greedy) |
+| Context (`n`) | oMLX 0.8.5<br>(greedy, code) | oMLX 0.8.5<br>(non-greedy, code) | Drowzeys<br>(greedy, code) | Drowzeys<br>(non-greedy, code) | Current champion<br>(greedy, code) | Current champion<br>(non-greedy, code) |
 |---|---|---|---|---|---|---|
 | **4K** (`4,096`)<br>`n = 3` | Prefill: 746.7 tok/s<br>Decode: 24.6 tok/s | Prefill: 747.8 tok/s<br>Decode: 24.5 tok/s | Prefill: 761.5 tok/s<br>Decode: 36.0 tok/s | Prefill: 760.7 tok/s<br>Decode: 33.7 tok/s | **Prefill: 1,009.8 tok/s**<br>**Decode: 49.1 tok/s** | **Prefill: 1,009.4 tok/s**<br>**Decode: 40.5 tok/s** |
 | **32K** (`32,768`)<br>`n = 3` | Prefill: 861.0 tok/s<br>Decode: 23.4 tok/s | Prefill: 860.4 tok/s<br>Decode: 23.3 tok/s | Prefill: 723.3 tok/s<br>Decode: 34.2 tok/s | Prefill: 729.9 tok/s<br>Decode: 32.2 tok/s | **Prefill: 951.0 tok/s**<br>**Decode: 45.9 tok/s** | **Prefill: 949.7 tok/s**<br>**Decode: 43.4 tok/s** |
