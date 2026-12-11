@@ -2,7 +2,7 @@
 
 Our **Current champion** (`opt-v8b`) serves the exact same `mlx-community/GLM-5.3-4bit` checkpoint by bibproj.
 
-Its speed by context length, shown as prefill / decode:
+Its speed by context length on cold `code` prompts (greedy; `1M` shows both greedy and non-greedy), shown as prefill / decode:
 
 - **4K**: **1,009.8 tok/s prefill / 49.1 tok/s decode**. That is **+35.2%** prefill and **1.99×** decode vs. `oMLX 0.8.5`.
 - **32K**: **951.0 / 45.9 tok/s**.
@@ -14,7 +14,7 @@ Its speed by context length, shown as prefill / decode:
   - Prefill: **522.6 tok/s greedy / 527.3 tok/s non-greedy**.
   - Decode: **38.1 / 38.8 tok/s**.
 
-Every figure is a median of `n = 3` distinct frozen cold `code` prompts (`512`-token replies) under forced maximum fans.
+Every figure is a median of `n = 3` distinct frozen cold `code` prompts (`512`-token replies, `low` reasoning effort) under forced maximum fans.
 
 [LazyLocalLLM full-model benchmarks](https://github.com/LazyLocalLLM/m5-ultra-512-benchmarks#glm-53) · [drowzeys’ decode benchmarks](https://github.com/drowzeys/keys-Apple-M5U-TF-Full-GLM5.3-MLX-4bit#decode-tokens-per-second)
 
@@ -60,13 +60,13 @@ All three local engines (`oMLX 0.8.5`, `Drowzeys`, and **Current champion** / `o
 
 ## Before and after
 
-### Speed by input length
+### Speed by input length (cold `code` prompts)
 
 ![Prefill speed by context length](media/chart_prefill.png)
 
 ![Decode speed by context length](media/chart_decode.png)
 
-| Context (`n`) | oMLX 0.8.5<br>(greedy) | oMLX 0.8.5<br>(non-greedy) | Drowzeys<br>(greedy) | Drowzeys<br>(non-greedy) | Current champion<br>(greedy) | Current champion<br>(non-greedy) |
+| Context (`cold code`, `n`) | oMLX 0.8.5<br>(greedy) | oMLX 0.8.5<br>(non-greedy) | Drowzeys<br>(greedy) | Drowzeys<br>(non-greedy) | Current champion<br>(greedy) | Current champion<br>(non-greedy) |
 |---|---|---|---|---|---|---|
 | **4K** (`4,096`)<br>`n = 3` | Prefill: 746.7 tok/s<br>Decode: 24.6 tok/s | Prefill: 747.8 tok/s<br>Decode: 24.5 tok/s | Prefill: 761.5 tok/s<br>Decode: 36.0 tok/s | Prefill: 760.7 tok/s<br>Decode: 33.7 tok/s | **Prefill: 1,009.8 tok/s**<br>**Decode: 49.1 tok/s** | **Prefill: 1,009.4 tok/s**<br>**Decode: 40.5 tok/s** |
 | **32K** (`32,768`)<br>`n = 3` | Prefill: 861.0 tok/s<br>Decode: 23.4 tok/s | Prefill: 860.4 tok/s<br>Decode: 23.3 tok/s | Prefill: 723.3 tok/s<br>Decode: 34.2 tok/s | Prefill: 729.9 tok/s<br>Decode: 32.2 tok/s | **Prefill: 951.0 tok/s**<br>**Decode: 45.9 tok/s** | **Prefill: 949.7 tok/s**<br>**Decode: 43.4 tok/s** |
